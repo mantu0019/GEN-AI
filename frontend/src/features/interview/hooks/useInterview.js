@@ -37,7 +37,7 @@ export const useInterview = () => {
 
   const getAllReportByUser = useCallback(
     () => {
-      return dispatch(getAllReportUser());
+      return dispatch(getAllReportUser()).unwrap();
     },
     [dispatch]
   );
