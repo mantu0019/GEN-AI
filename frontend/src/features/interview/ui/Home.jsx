@@ -1,4 +1,3 @@
- 
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "../../auth/hook/useAuth";
 import { useInterview } from "../hooks/useInterview";
@@ -15,9 +14,9 @@ import {
   X,
 } from "lucide-react";
 
-const MAX_FILE_SIZE = 3 * 1024 * 1024;
+const MAX_FILE_SIZE = 3 * 1024 * 1024; // 3MB
 
-// Shared glass styles
+// Shared glass styles (same theme as Login / Register / GetMe / Interview)
 const glassCard = {
   background: "rgba(255,255,255,0.12)",
   backdropFilter: "blur(14px) saturate(140%)",
@@ -30,51 +29,20 @@ const inputClass =
 const Home = () => {
   const { authData } = useAuth();
   const navigate = useNavigate();
-
   const [reports, setReports] = useState([]);
-  const [reportsLoading, setReportsLoading] = useState(true);
-
   const {
     interviewByUser,
     isLoading,
+    error: reduxError,
     getAllReportByUser,
   } = useInterview();
 
-  // Fetch all interview reports
   useEffect(() => {
-    let isMounted = true;
-
-    const fetchReports = async () => {
-      try {
-        setReportsLoading(true);
-
-        const res = await getAllReportByUser();
-
-        const reportData = res?.payload?.interviewReport;
-
-        if (isMounted) {
-          setReports(
-            Array.isArray(reportData) ? reportData : []
-          );
-        }
-      } catch (error) {
-        console.error("Failed to fetch interview reports:", error);
-
-        if (isMounted) {
-          setReports([]);
-        }
-      } finally {
-        if (isMounted) {
-          setReportsLoading(false);
-        }
-      }
+    const reports = async () => {
+      const res = await getAllReportByUser();
+      setReports(res.payload.interviewReport);
     };
-
-    fetchReports();
-
-    return () => {
-      isMounted = false;
-    };
+    reports();
   }, [getAllReportByUser]);
 
   const fileInputRef = useRef(null);
@@ -85,7 +53,6 @@ const Home = () => {
   const [error, setError] = useState("");
   const [isDragging, setIsDragging] = useState(false);
 
-  // Generate interview strategy
   const handleGenerate = async () => {
     setError("");
 
@@ -112,22 +79,25 @@ const Home = () => {
       }
 
       navigate(`/dashboard/interview/${result.interViewDataId}`);
-
     } catch (error) {
-      console.error("Interview generation failed:", error);
-
-      setError(
-        error?.message || "Something went wrong. Please try again."
-      );
+      console.log("Interview generation failed:", error);
+      setError(error?.message || "Something went wrong. Please try again.");
     }
   };
 
+  // -------------------------
   // File validation
+  // -------------------------
+  if (isLoading) {
+    return <Loading />;
+  }
+
   const validateFile = (file) => {
     setError("");
 
     if (!file) return;
 
+    // PDF check
     if (
       file.type !== "application/pdf" &&
       !file.name.toLowerCase().endsWith(".pdf")
@@ -136,6 +106,7 @@ const Home = () => {
       return;
     }
 
+    // 3MB check
     if (file.size > MAX_FILE_SIZE) {
       setError("Resume size must be less than 3MB.");
       return;
@@ -144,13 +115,19 @@ const Home = () => {
     setResume(file);
   };
 
+  // -------------------------
   // Input change
+  // -------------------------
+
   const handleFileChange = (e) => {
     const file = e.target.files?.[0];
     validateFile(file);
   };
 
+  // -------------------------
   // Drag events
+  // -------------------------
+
   const handleDragOver = (e) => {
     e.preventDefault();
     setIsDragging(true);
@@ -170,7 +147,10 @@ const Home = () => {
     validateFile(file);
   };
 
+  // -------------------------
   // Remove resume
+  // -------------------------
+
   const removeResume = () => {
     setResume(null);
     setError("");
@@ -180,7 +160,10 @@ const Home = () => {
     }
   };
 
+  // -------------------------
   // Format file size
+  // -------------------------
+
   const formatFileSize = (bytes) => {
     if (bytes < 1024) {
       return `${bytes} B`;
@@ -193,13 +176,8 @@ const Home = () => {
     return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
   };
 
-  if (isLoading) {
-    return <Loading />;
-  }
-
   return (
     <main className="relative min-h-screen text-white">
-
       {/* BACKGROUND IMAGE */}
 
       <div
@@ -239,11 +217,10 @@ const Home = () => {
         />
       </button>
 
-      {/* CONTENT */}
+      {/* Content */}
 
       <div className="relative z-10 mx-auto w-full max-w-7xl px-5 py-24 sm:px-8">
-
-        {/* HEADING */}
+        {/* Heading */}
 
         <div className="mb-10 text-center">
           <h1 className="text-3xl font-bold tracking-tight text-white drop-shadow-sm sm:text-5xl">
@@ -256,21 +233,20 @@ const Home = () => {
           </p>
         </div>
 
-        {/* MAIN CARD */}
+        {/* Main Card */}
 
         <div
           className="overflow-hidden rounded-[32px] border border-white/40 shadow-[0_20px_60px_rgba(0,0,0,0.25)]"
           style={glassCard}
         >
-
-          {/* FORM */}
+          {/* Form */}
 
           <div className="grid lg:grid-cols-2">
-
+            {/* ================================= */}
             {/* JOB DESCRIPTION */}
+            {/* ================================= */}
 
             <section className="border-b border-white/25 p-5 sm:p-7 lg:border-b-0 lg:border-r">
-
               <div className="mb-4 flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/40 bg-white/15 text-white">
@@ -302,36 +278,36 @@ e.g. "Senior Frontend Engineer at Google requires proficiency in React, TypeScri
                   {jobDescription.length}/5000 chars
                 </span>
               </div>
-
             </section>
 
+            {/* ================================= */}
             {/* PROFILE */}
+            {/* ================================= */}
 
             <section className="p-5 sm:p-7">
-
               <div className="mb-5 flex items-center gap-2">
                 <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/40 bg-white/15 text-white">
                   <User size={16} />
                 </span>
 
                 <h2 className="font-semibold text-white">
-                  {authData?.userDetail?.username || "Your Profile"}
+                  {authData.userDetail.username}
                 </h2>
               </div>
 
-              {/* UPLOAD HEADING */}
+              {/* Upload heading */}
 
               <div className="mb-3 flex items-center gap-2">
-                <p className="text-xs font-medium text-white">
-                  Upload Resume
-                </p>
+                <p className="text-xs font-medium text-white">Upload Resume</p>
 
                 <span className="text-[10px] font-semibold text-red-400">
                   RECOMMENDED
                 </span>
               </div>
 
+              {/* ================================= */}
               {/* DROP ZONE */}
+              {/* ================================= */}
 
               {!resume ? (
                 <div
@@ -345,6 +321,7 @@ e.g. "Senior Frontend Engineer at Google requires proficiency in React, TypeScri
                       : "border-white/60 bg-white/10 hover:border-white hover:bg-white/20"
                   }`}
                 >
+                  {/* Upload icon */}
 
                   <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full border border-white/40 bg-white/15 text-white transition group-hover:scale-110">
                     <Upload size={20} />
@@ -367,14 +344,13 @@ e.g. "Senior Frontend Engineer at Google requires proficiency in React, TypeScri
                     onChange={handleFileChange}
                     className="hidden"
                   />
-
                 </div>
               ) : (
-
+                /* ================================= */
                 /* SELECTED FILE */
+                /* ================================= */
 
                 <div className="flex items-center gap-4 rounded-2xl border border-white/50 bg-white/15 p-4 backdrop-blur-sm">
-
                   <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-white/40 bg-white/15 text-white">
                     <FileText size={22} />
                   </div>
@@ -397,11 +373,12 @@ e.g. "Senior Frontend Engineer at Google requires proficiency in React, TypeScri
                   >
                     <X size={18} />
                   </button>
-
                 </div>
               )}
 
+              {/* ================================= */}
               {/* OR */}
+              {/* ================================= */}
 
               <div className="my-6 flex items-center gap-4">
                 <div className="h-px flex-1 bg-white/25" />
@@ -413,7 +390,9 @@ e.g. "Senior Frontend Engineer at Google requires proficiency in React, TypeScri
                 <div className="h-px flex-1 bg-white/25" />
               </div>
 
+              {/* ================================= */}
               {/* SELF DESCRIPTION */}
+              {/* ================================= */}
 
               <label className="mb-3 block text-xs font-medium text-white">
                 Quick Self-Description
@@ -426,37 +405,34 @@ e.g. "Senior Frontend Engineer at Google requires proficiency in React, TypeScri
                 className={`${inputClass} h-[145px] p-4`}
               />
 
-              {/* INFO */}
+              {/* Info */}
 
               <div className="mt-5 flex items-start gap-2 rounded-2xl border border-white/40 bg-white/10 px-4 py-3 backdrop-blur-sm">
-                <Lightbulb
-                  size={14}
-                  className="mt-0.5 shrink-0 text-white"
-                />
+                <Lightbulb size={14} className="mt-0.5 shrink-0 text-white" />
 
                 <p className="text-xs leading-5 text-white/85">
                   Either a Resume or a Self-Description is required to generate
                   a personalized plan.
                 </p>
               </div>
-
             </section>
           </div>
 
+          {/* ================================= */}
           {/* ERROR */}
+          {/* ================================= */}
 
           {error && (
             <div className="border-t border-red-500/40 px-6 py-3">
-              <p className="text-[14px] text-red-400">
-                ⚠ {error}
-              </p>
+              <p className="text-[14px] text-red-400">⚠ {error}</p>
             </div>
           )}
 
+          {/* ================================= */}
           {/* FOOTER */}
+          {/* ================================= */}
 
           <div className="flex flex-col gap-5 border-t border-white/25 bg-black/10 p-5 sm:flex-row sm:items-center sm:justify-between sm:px-7">
-
             <div>
               <p className="flex items-center gap-1.5 text-xs font-medium text-white">
                 <Sparkles size={14} />
@@ -474,47 +450,29 @@ e.g. "Senior Frontend Engineer at Google requires proficiency in React, TypeScri
               style={{ background: "#06110C" }}
             >
               <Sparkles size={16} />
-
               Generate My Interview Strategy
-
               <ArrowRight
                 size={16}
                 className="transition-transform duration-300 group-hover:translate-x-1"
               />
             </button>
-
           </div>
         </div>
 
-        {/* REPORTS */}
+        {/* Reports */}
 
         <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-
-          {reportsLoading ? (
-            <p className="text-sm text-white/70">
-              Loading interview reports...
-            </p>
-          ) : reports.length === 0 ? (
-            <p className="text-sm text-white/70">
-              No interview reports found. Generate your first interview strategy!
-            </p>
-          ) : (
-            reports.map((elem) => (
+          {reports.map((elem) => {
+            return (
               <div
                 key={elem._id}
-                onClick={() =>
-                  navigate(`/dashboard/interview/${elem._id}`)
-                }
+                onClick={() => navigate(`/dashboard/interview/${elem._id}`)}
                 className="group cursor-pointer rounded-3xl border border-white/40 p-5 shadow-[0_10px_30px_rgba(0,0,0,0.2)] transition-all duration-300 hover:-translate-y-1 hover:border-white/70 active:scale-[0.98]"
                 style={glassCard}
               >
-
                 <div className="flex items-center justify-between">
-
                   <div>
-                    <p className="text-xs text-white/70">
-                      Interview Report
-                    </p>
+                    <p className="text-xs text-white/70">Interview Report</p>
 
                     <h3 className="mt-1 text-lg font-semibold text-white">
                       AI Interview Analysis
@@ -524,31 +482,24 @@ e.g. "Senior Frontend Engineer at Google requires proficiency in React, TypeScri
                   <div className="flex h-12 w-12 items-center justify-center rounded-full border border-white/50 bg-white/15 text-sm font-bold text-white">
                     {elem.matchScore}%
                   </div>
-
                 </div>
 
                 <div className="mt-5 flex items-center justify-between">
-
-                  <span className="text-xs text-white/70">
-                    Match Score
-                  </span>
+                  <span className="text-xs text-white/70">Match Score</span>
 
                   <span className="flex items-center gap-1 text-xs font-semibold text-white transition group-hover:translate-x-1">
                     View Report <ArrowRight size={13} />
                   </span>
-
                 </div>
-
               </div>
-            ))
-          )}
-
+            );
+          })}
         </div>
 
+         
       </div>
     </main>
   );
 };
 
 export default Home;
- 
