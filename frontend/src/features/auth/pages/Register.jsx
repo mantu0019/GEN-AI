@@ -26,8 +26,7 @@ const Register = () => {
       await registerByUser(data).unwrap();
       navigate("/dashboard/home");
     } catch (error) {
-      console.log("something went wrong from register data fetching", error);
-    }
+     }
   };
 
   if (isLoading) return <Loading />;

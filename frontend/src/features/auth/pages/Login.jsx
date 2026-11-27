@@ -27,7 +27,7 @@ const Login = () => {
       await loginByUser(data).unwrap();
       navigate("/dashboard/home");
     } catch (error) {
-      console.log("Login error:", error);
+      
 
       setSubmitError(
         error?.message || "Invalid email or password"

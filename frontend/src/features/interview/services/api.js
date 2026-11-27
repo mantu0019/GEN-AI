@@ -19,7 +19,7 @@ export const interview = async ({
 
     return res.data;
   } catch (error) {
-    console.log("something went wrong from services api interview", error);
+    // console.log("something went wrong from services api interview", error);
     throw error;
   }
 };
@@ -31,7 +31,7 @@ export const report = async ({ interViewDataId }) => {
     );
     return res.data;
   } catch (error) {
-    console.log("something went wrong from service report", error);
+    // console.log("something went wrong from service report", error);
     throw error;
   }
 };
@@ -41,7 +41,7 @@ export const getAllReport = async () => {
     const res = await authInstanceApi.get("/api/interview");
     return res.data;
   } catch (error) {
-    console.log("something went wrong from services getAllReport", error);
+    // console.log("something went wrong from services getAllReport", error);
     throw error;
   }
 };
@@ -58,8 +58,9 @@ export const generateResumePdf = async (interviewReportId) => {
 
     return res.data;
   } catch (error) {
-    console.log("something went wrong from services generateResumePdf", error);
+    // console.log("something went wrong from services generateResumePdf", error);
 
     throw error;
   }
 };
+ 
