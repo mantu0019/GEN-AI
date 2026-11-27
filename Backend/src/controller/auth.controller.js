@@ -34,6 +34,11 @@ export const registerUserController = asyncHandler(async (req, res) => {
     },
     config.JWT_SECRET,
     { expiresIn: "1d" },
+    {
+      httpOnly: true,
+      secure: true,
+      sameSite: "none",
+    },
   );
 
   res.cookie("token", token);
@@ -72,6 +77,11 @@ export const loginUserController = asyncHandler(async (req, res) => {
     },
     config.JWT_SECRET,
     { expiresIn: "1d" },
+   {
+      httpOnly: true,
+      secure: true,
+      sameSite: "none",
+    },
   );
 
   res.cookie("token", token);

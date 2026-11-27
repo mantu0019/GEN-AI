@@ -496,15 +496,7 @@ e.g. "Senior Frontend Engineer at Google requires proficiency in React, TypeScri
           })}
         </div>
 
-        <div className="mt-8 flex justify-center gap-6 text-[11px] text-white/70">
-          <button className="transition hover:text-white">Privacy Policy</button>
-
-          <button className="transition hover:text-white">
-            Terms of Service
-          </button>
-
-          <button className="transition hover:text-white">Help Center</button>
-        </div>
+         
       </div>
     </main>
   );
