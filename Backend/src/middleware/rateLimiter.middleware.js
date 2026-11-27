@@ -16,7 +16,7 @@ export const generalLimiter = rateLimit({
 // Authentication Rate Limiter
 export const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  limit: 3,
+  limit: 17,
   standardHeaders: "draft-8",
   legacyHeaders: false,
 
