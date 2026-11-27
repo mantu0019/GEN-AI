@@ -1,10 +1,31 @@
 import { useEffect, useMemo, useState } from "react";
 import { useInterview } from "../hooks/useInterview";
 import { useParams } from "react-router";
+import { ArrowLeft, ArrowRight, Check, Download } from "lucide-react";
+
+// Shared glass styles (same theme as Login / Register / GetMe)
+const glassCard = {
+  background: "rgba(255,255,255,0.12)",
+  backdropFilter: "blur(14px) saturate(140%)",
+  WebkitBackdropFilter: "blur(14px) saturate(140%)",
+};
+
+const Background = () => (
+  <>
+    {/* BACKGROUND IMAGE */}
+    <div
+      className="fixed inset-0 bg-cover bg-center bg-no-repeat"
+      style={{ backgroundImage: "url('/bg.jpg')" }}
+    />
+
+    {/* DARK OVERLAY */}
+    <div className="fixed inset-0 bg-black/35 pointer-events-none" />
+  </>
+);
 
 const Interview = () => {
   const { interviewId } = useParams();
-const [isGeneratingResume, setIsGeneratingResume] = useState(false);
+  const [isGeneratingResume, setIsGeneratingResume] = useState(false);
   const { interviewData, reportByUser, generatedResumePdfByUser } =
     useInterview();
 
@@ -21,8 +42,6 @@ const [isGeneratingResume, setIsGeneratingResume] = useState(false);
     interviewData?.newInterViewReport ||
     interviewData?.interViewData ||
     interviewData;
-
-  // console.log("🔥 INTERVIEW PAGE DATA:", data);
 
   const [activeSection, setActiveSection] = useState("technical");
   const [activeQuestion, setActiveQuestion] = useState(0);
@@ -221,179 +240,10 @@ const [isGeneratingResume, setIsGeneratingResume] = useState(false);
   }, [reviewed, technicalQuestions.length, behavioralQuestions.length]);
 
   // --------------------------------
-  // LOADING / EMPTY
+  // RESUME DOWNLOAD
   // --------------------------------
 
-  if (!interviewData) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-[#080808] text-white">
-        <div className="text-center">
-          <div className="mx-auto mb-4 h-10 w-10 animate-spin rounded-full border-2 border-white/10 border-t-orange-500" />
-
-          <p className="text-sm text-zinc-400">
-            Loading your interview plan...
-          </p>
-        </div>
-      </div>
-    );
-  }
-
-  // --------------------------------
-  // UI
-  // --------------------------------
-
-  return (
-    <div className="min-h-screen bg-[#080808] text-white">
-      {/* Background */}
-
-      <div className="fixed inset-0 -z-0 overflow-hidden pointer-events-none">
-        <div className="absolute left-[-250px] top-[-250px] h-[500px] w-[500px] rounded-full bg-orange-600/10 blur-[150px]" />
-
-        <div className="absolute right-[-250px] top-[20%] h-[500px] w-[500px] rounded-full bg-red-600/10 blur-[160px]" />
-
-        <div className="absolute bottom-[-300px] left-[35%] h-[500px] w-[500px] rounded-full bg-orange-500/5 blur-[150px]" />
-      </div>
-
-      <div className="relative z-10 mx-auto max-w-[1500px] p-3 sm:p-5 lg:p-8">
-        {/* Main Card */}
-
-        <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#111]/95 shadow-2xl shadow-black/40">
-          <div className="grid min-h-[750px] grid-cols-1 lg:grid-cols-[240px_minmax(0,1fr)_280px]">
-            {/* ================================= */}
-            {/* LEFT SIDEBAR */}
-            {/* ================================= */}
-
-            <aside className="border-b border-white/10 lg:border-b-0 lg:border-r">
-              <div className="flex h-full flex-col p-5">
-                <div className="mb-6 flex items-center justify-between">
-                  <div>
-                    <p className="text-xs text-zinc-500">Interview</p>
-
-                    <h1 className="mt-1 text-sm font-semibold text-orange-300">
-                      {data?.title || "Interview Plan"}
-                    </h1>
-                  </div>
-
-                  <span className="text-[10px] text-zinc-500">
-                    {overallProgress}%
-                  </span>
-                </div>
-
-                {/* Progress */}
-
-                <div className="mb-6 h-1.5 overflow-hidden rounded-full bg-white/5">
-                  <div
-                    className="h-full rounded-full bg-gradient-to-r from-orange-400 to-red-500 transition-all duration-500"
-                    style={{
-                      width: `${overallProgress}%`,
-                    }}
-                  />
-                </div>
-
-                {/* Navigation */}
-
-                <nav className="space-y-2">
-                  <button
-                    onClick={() => handleSectionChange("technical")}
-                    className={`w-full rounded-lg px-3 py-3 text-left text-sm transition ${
-                      activeSection === "technical"
-                        ? "bg-gradient-to-r from-orange-500 to-red-500 text-white"
-                        : "text-zinc-400 hover:bg-white/5 hover:text-white"
-                    }`}
-                  >
-                    <div className="flex justify-between">
-                      <span>Technical Questions</span>
-
-                      <span className="text-[10px]">
-                        {technicalQuestions.length}
-                      </span>
-                    </div>
-                  </button>
-
-                  <button
-                    onClick={() => handleSectionChange("behavioral")}
-                    className={`w-full rounded-lg px-3 py-3 text-left text-sm transition ${
-                      activeSection === "behavioral"
-                        ? "bg-gradient-to-r from-orange-500 to-red-500 text-white"
-                        : "text-zinc-400 hover:bg-white/5 hover:text-white"
-                    }`}
-                  >
-                    <div className="flex justify-between">
-                      <span>Behavioral Questions</span>
-
-                      <span className="text-[10px]">
-                        {behavioralQuestions.length}
-                      </span>
-                    </div>
-                  </button>
-
-                  <button
-                    onClick={() => {
-                      setActiveSection("roadmap");
-                      setActiveDay(0);
-                    }}
-                    className={`w-full rounded-lg px-3 py-3 text-left text-sm transition ${
-                      activeSection === "roadmap"
-                        ? "bg-gradient-to-r from-orange-500 to-red-500 text-white"
-                        : "text-zinc-400 hover:bg-white/5 hover:text-white"
-                    }`}
-                  >
-                    Road Map
-                  </button>
-                </nav>
-
-                {/* Questions */}
-
-                {activeSection !== "roadmap" && (
-                  <div className="mt-8 flex min-h-0 flex-1 flex-col">
-                    <div className="mb-3 flex justify-between">
-                      <p className="text-xs uppercase tracking-wider text-zinc-600">
-                        Questions
-                      </p>
-
-                      <p className="text-[10px] text-zinc-600">
-                        {sectionProgress(activeSection).done}/
-                        {sectionProgress(activeSection).total}
-                      </p>
-                    </div>
-
-                    <input
-                      value={search}
-                      onChange={(e) => setSearch(e.target.value)}
-                      placeholder="Search questions..."
-                      className="mb-3 w-full rounded-lg border border-white/10 bg-[#191919] px-3 py-2 text-xs text-zinc-200 outline-none placeholder:text-zinc-600 focus:border-orange-500/50"
-                    />
-
-                    <div className="max-h-[380px] space-y-1 overflow-y-auto">
-                      {filteredQuestions.map((item) => (
-                        <button
-                          key={item._index}
-                          onClick={() => setActiveQuestion(item._index)}
-                          className={`w-full rounded-lg px-3 py-2 text-left text-xs ${
-                            activeQuestion === item._index
-                              ? "bg-white/10 text-white"
-                              : "text-zinc-500 hover:bg-white/5"
-                          }`}
-                        >
-                          <div className="flex items-center gap-2">
-                            <span
-                              className={`h-1.5 w-1.5 rounded-full ${
-                                reviewed[activeSection]?.has(item._index)
-                                  ? "bg-orange-400"
-                                  : "bg-zinc-700"
-                              }`}
-                            />
-                            Question {item._index + 1}
-                          </div>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                <button
-  disabled={isGeneratingResume}
-  onClick={async () => {
+  const handleResumeDownload = async () => {
     try {
       if (!interviewId) {
         console.log("Id not found");
@@ -410,7 +260,7 @@ const [isGeneratingResume, setIsGeneratingResume] = useState(false);
       const url = window.URL.createObjectURL(
         new Blob([pdfBlob], {
           type: "application/pdf",
-        })
+        }),
       );
 
       const link = document.createElement("a");
@@ -423,60 +273,206 @@ const [isGeneratingResume, setIsGeneratingResume] = useState(false);
 
       link.remove();
       window.URL.revokeObjectURL(url);
-
     } catch (error) {
       console.error("Resume generation failed:", error);
     } finally {
       setIsGeneratingResume(false);
     }
-  }}
-  className="
-    group relative
-    flex items-center gap-3
-    overflow-hidden
-    rounded-xl
-    border border-orange-500/20
-    bg-[#111111]/80
-    px-5 py-2.5
-    text-sm font-medium text-zinc-300
-    shadow-lg shadow-black/30
-    backdrop-blur-xl
-    transition-all duration-300
+  };
 
-    hover:border-orange-500/50
-    hover:bg-orange-500/10
-    hover:text-orange-400
+  // --------------------------------
+  // LOADING / EMPTY
+  // --------------------------------
 
-    active:scale-95
-    disabled:cursor-not-allowed
-    disabled:opacity-60
-  "
->
-  {/* Icon */}
-  <span className="relative flex h-8 w-8 items-center justify-center rounded-lg border border-orange-500/20 bg-gradient-to-br from-orange-500/20 to-red-500/20">
-    {isGeneratingResume ? (
-      <span className="h-4 w-4 animate-spin rounded-full border-2 border-zinc-600 border-t-orange-400" />
-    ) : (
-      <span className="animate-[iconPulse_2s_ease-in-out_infinite]">
-        ✨
-      </span>
-    )}
-  </span>
+  if (!interviewData) {
+    return (
+      <main className="relative flex min-h-screen items-center justify-center text-white">
+        <Background />
 
-  {/* Text */}
-  <span className="relative">
-    {isGeneratingResume
-      ? "Generating Resume..."
-      : "Resume Download"}
-  </span>
+        <div className="relative z-10 text-center">
+          <div className="mx-auto mb-4 h-10 w-10 animate-spin rounded-full border-2 border-white/30 border-t-white" />
 
-  {/* Arrow */}
-  {!isGeneratingResume && (
-    <span className="relative text-zinc-600 transition-all duration-300 group-hover:translate-x-1 group-hover:text-orange-400">
-      →
-    </span>
-  )}
-</button>
+          <p className="text-sm font-medium tracking-wide text-white drop-shadow">
+            Loading your interview plan...
+          </p>
+        </div>
+      </main>
+    );
+  }
+
+  // --------------------------------
+  // UI
+  // --------------------------------
+
+  const navBtn = (active) =>
+    `w-full rounded-2xl border px-3.5 py-3 text-left text-[13px] font-medium transition-all ${
+      active
+        ? "border-white/30 bg-[#06110C] text-white shadow-[0_6px_18px_rgba(0,0,0,0.25)]"
+        : "border-transparent text-white/80 hover:bg-white/10 hover:text-white"
+    }`;
+
+  return (
+    <main className="relative min-h-screen text-white">
+      <Background />
+
+      <div className="relative z-10 mx-auto max-w-[1500px] p-3 sm:p-5 lg:p-8">
+        {/* Main Card */}
+
+        <div
+          className="overflow-hidden rounded-[32px] border border-white/40 shadow-[0_20px_60px_rgba(0,0,0,0.25)]"
+          style={glassCard}
+        >
+          <div className="grid min-h-[750px] grid-cols-1 lg:grid-cols-[250px_minmax(0,1fr)_290px]">
+            {/* ================================= */}
+            {/* LEFT SIDEBAR */}
+            {/* ================================= */}
+
+            <aside className="border-b border-white/25 lg:border-b-0 lg:border-r">
+              <div className="flex h-full flex-col p-5">
+                {/* Brand */}
+
+                <div className="mb-6 flex items-center gap-2">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/40 bg-white/20 shadow-md backdrop-blur-md">
+                    <span className="text-lg font-bold text-white">J</span>
+                  </div>
+
+                  <span className="text-lg font-bold tracking-tight text-white drop-shadow">
+                    JobPilot AI
+                  </span>
+                </div>
+
+                <div className="mb-4 flex items-center justify-between">
+                  <div>
+                    <p className="text-[11px] text-white/70">Interview</p>
+
+                    <h1 className="mt-1 text-sm font-semibold text-white">
+                      {data?.title || "Interview Plan"}
+                    </h1>
+                  </div>
+
+                  <span className="text-[11px] text-white/80">
+                    {overallProgress}%
+                  </span>
+                </div>
+
+                {/* Progress */}
+
+                <div className="mb-6 h-1.5 overflow-hidden rounded-full bg-white/20">
+                  <div
+                    className="h-full rounded-full bg-white transition-all duration-500"
+                    style={{
+                      width: `${overallProgress}%`,
+                    }}
+                  />
+                </div>
+
+                {/* Navigation */}
+
+                <nav className="space-y-2">
+                  <button
+                    onClick={() => handleSectionChange("technical")}
+                    className={navBtn(activeSection === "technical")}
+                  >
+                    <div className="flex justify-between">
+                      <span>Technical Questions</span>
+
+                      <span className="text-[11px]">
+                        {technicalQuestions.length}
+                      </span>
+                    </div>
+                  </button>
+
+                  <button
+                    onClick={() => handleSectionChange("behavioral")}
+                    className={navBtn(activeSection === "behavioral")}
+                  >
+                    <div className="flex justify-between">
+                      <span>Behavioral Questions</span>
+
+                      <span className="text-[11px]">
+                        {behavioralQuestions.length}
+                      </span>
+                    </div>
+                  </button>
+
+                  <button
+                    onClick={() => {
+                      setActiveSection("roadmap");
+                      setActiveDay(0);
+                    }}
+                    className={navBtn(activeSection === "roadmap")}
+                  >
+                    Road Map
+                  </button>
+                </nav>
+
+                {/* Questions */}
+
+                {activeSection !== "roadmap" && (
+                  <div className="mt-8 flex min-h-0 flex-1 flex-col">
+                    <div className="mb-3 flex justify-between">
+                      <p className="text-xs font-medium text-white/80">
+                        Questions
+                      </p>
+
+                      <p className="text-[11px] text-white/70">
+                        {sectionProgress(activeSection).done}/
+                        {sectionProgress(activeSection).total}
+                      </p>
+                    </div>
+
+                    <input
+                      value={search}
+                      onChange={(e) => setSearch(e.target.value)}
+                      placeholder="Search questions..."
+                      className="mb-3 w-full rounded-xl border border-white/50 bg-white/10 px-3.5 py-2.5 text-xs text-white outline-none backdrop-blur-sm placeholder:text-white/70 focus:border-white focus:bg-white/20"
+                    />
+
+                    <div className="max-h-[380px] space-y-1 overflow-y-auto pr-1">
+                      {filteredQuestions.map((item) => (
+                        <button
+                          key={item._index}
+                          onClick={() => setActiveQuestion(item._index)}
+                          className={`w-full rounded-xl px-3 py-2 text-left text-xs transition ${
+                            activeQuestion === item._index
+                              ? "bg-white/25 text-white"
+                              : "text-white/75 hover:bg-white/10"
+                          }`}
+                        >
+                          <div className="flex items-center gap-2">
+                            <span
+                              className={`h-1.5 w-1.5 rounded-full ${
+                                reviewed[activeSection]?.has(item._index)
+                                  ? "bg-white"
+                                  : "bg-white/30"
+                              }`}
+                            />
+                            Question {item._index + 1}
+                          </div>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Resume download */}
+
+                <button
+                  disabled={isGeneratingResume}
+                  onClick={handleResumeDownload}
+                  className="mt-6 flex h-[50px] w-full items-center justify-center gap-2.5 rounded-2xl border border-white/30 text-[14px] font-semibold text-white shadow-[0_6px_18px_rgba(0,0,0,0.25)] transition-all duration-300 hover:brightness-110 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
+                  style={{ background: "#06110C" }}
+                >
+                  {isGeneratingResume ? (
+                    <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+                  ) : (
+                    <Download size={17} />
+                  )}
+
+                  {isGeneratingResume
+                    ? "Generating Resume..."
+                    : "Resume Download"}
+                </button>
               </div>
             </aside>
 
@@ -491,11 +487,11 @@ const [isGeneratingResume, setIsGeneratingResume] = useState(false);
                 {activeSection === "roadmap" ? (
                   <div className="mx-auto max-w-3xl">
                     <div className="mb-8">
-                      <p className="text-xs uppercase tracking-widest text-zinc-500">
+                      <p className="text-xs text-white/70">
                         AI Preparation Plan
                       </p>
 
-                      <h1 className="mt-2 text-3xl font-semibold">
+                      <h1 className="mt-2 text-[30px] font-bold tracking-tight text-white drop-shadow-sm">
                         {preparationPlan.length}-Day Roadmap
                       </h1>
                     </div>
@@ -507,7 +503,7 @@ const [isGeneratingResume, setIsGeneratingResume] = useState(false);
                         return (
                           <div
                             key={dayIndex}
-                            className="overflow-hidden rounded-xl border border-white/10 bg-white/[0.02]"
+                            className="overflow-hidden rounded-2xl border border-white/40 bg-white/10 backdrop-blur-sm"
                           >
                             <button
                               onClick={() =>
@@ -515,31 +511,31 @@ const [isGeneratingResume, setIsGeneratingResume] = useState(false);
                                   activeDay === dayIndex ? -1 : dayIndex,
                                 )
                               }
-                              className="flex w-full items-center justify-between p-4 text-left hover:bg-white/5"
+                              className="flex w-full items-center justify-between p-4 text-left hover:bg-white/10"
                             >
                               <div className="flex items-center gap-4">
-                                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-xs">
+                                <span className="flex h-9 w-9 items-center justify-center rounded-full border border-white/40 bg-white/15 text-xs font-semibold">
                                   {day.day}
                                 </span>
 
                                 <div>
-                                  <p className="text-sm text-zinc-200">
+                                  <p className="text-sm text-white">
                                     {day.focus}
                                   </p>
 
-                                  <p className="mt-1 text-[10px] text-zinc-600">
+                                  <p className="mt-1 text-[11px] text-white/70">
                                     {completion}% complete
                                   </p>
                                 </div>
                               </div>
 
-                              <span className="text-zinc-500">
+                              <span className="text-white/80">
                                 {activeDay === dayIndex ? "−" : "+"}
                               </span>
                             </button>
 
                             {activeDay === dayIndex && (
-                              <div className="border-t border-white/10 px-5 py-4">
+                              <div className="border-t border-white/25 px-5 py-4">
                                 <div className="space-y-3">
                                   {day.task?.map((task, taskIndex) => {
                                     const key = `${dayIndex}-${taskIndex}`;
@@ -555,20 +551,20 @@ const [isGeneratingResume, setIsGeneratingResume] = useState(false);
                                           onClick={() =>
                                             toggleTask(dayIndex, taskIndex)
                                           }
-                                          className={`mt-1 h-4 w-4 rounded border ${
+                                          className={`mt-1 flex h-4 w-4 shrink-0 items-center justify-center rounded border ${
                                             done
-                                              ? "border-orange-400 bg-orange-400 text-black"
-                                              : "border-zinc-600"
+                                              ? "border-white bg-white text-[#06110C]"
+                                              : "border-white/60"
                                           }`}
                                         >
-                                          {done && "✓"}
+                                          {done && <Check size={12} strokeWidth={3} />}
                                         </button>
 
                                         <p
                                           className={`text-sm leading-6 ${
                                             done
-                                              ? "text-zinc-600 line-through"
-                                              : "text-zinc-400"
+                                              ? "text-white/50 line-through"
+                                              : "text-white/90"
                                           }`}
                                         >
                                           {task}
@@ -590,18 +586,18 @@ const [isGeneratingResume, setIsGeneratingResume] = useState(false);
                   <div className="flex min-h-[700px] items-center">
                     <div className="mx-auto w-full max-w-3xl">
                       <div className="mb-8 flex items-center justify-between">
-                        <span className="rounded-full border border-orange-500/30 bg-orange-500/10 px-3 py-1 text-xs text-orange-300">
+                        <span className="rounded-full border border-white/40 bg-white/15 px-3.5 py-1 text-xs font-medium text-white backdrop-blur-sm">
                           {activeSection === "technical"
                             ? "Technical"
                             : "Behavioral"}
                         </span>
 
-                        <span className="text-xs text-zinc-600">
+                        <span className="text-xs text-white/70">
                           {activeQuestion + 1} / {questions.length}
                         </span>
                       </div>
 
-                      <h1 className="text-2xl font-medium leading-relaxed text-zinc-100 sm:text-3xl">
+                      <h1 className="text-2xl font-semibold leading-relaxed text-white drop-shadow-sm sm:text-3xl">
                         {currentQuestion.question}
                       </h1>
 
@@ -609,47 +605,51 @@ const [isGeneratingResume, setIsGeneratingResume] = useState(false);
 
                       <button
                         onClick={() => toggleReviewed(activeQuestion)}
-                        className={`mt-6 rounded-lg border px-3 py-2 text-xs ${
+                        className={`mt-6 flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-medium transition ${
                           reviewed[activeSection]?.has(activeQuestion)
-                            ? "border-orange-400/40 bg-orange-500/10 text-orange-300"
-                            : "border-white/10 text-zinc-400"
+                            ? "border-white bg-white/25 text-white"
+                            : "border-white/50 bg-white/10 text-white/85 hover:bg-white/20"
                         }`}
                       >
-                        {reviewed[activeSection]?.has(activeQuestion)
-                          ? "✓ Practiced"
-                          : "Mark as practiced"}
+                        {reviewed[activeSection]?.has(activeQuestion) ? (
+                          <>
+                            <Check size={14} strokeWidth={3} /> Practiced
+                          </>
+                        ) : (
+                          "Mark as practiced"
+                        )}
                       </button>
 
                       {/* Intention */}
 
                       <div className="mt-8">
-                        <p className="mb-3 text-xs uppercase tracking-widest text-zinc-600">
+                        <p className="mb-3 text-xs font-medium text-white/70">
                           What interviewer is checking
                         </p>
 
-                        <p className="text-sm leading-7 text-zinc-400">
+                        <p className="text-sm leading-7 text-white/90">
                           {currentQuestion.intention}
                         </p>
                       </div>
 
                       {/* Answer approach */}
 
-                      <div className="mt-6 rounded-xl border border-white/10 bg-white/[0.02] p-5">
+                      <div className="mt-6 rounded-2xl border border-white/40 bg-white/10 p-5 backdrop-blur-sm">
                         <button
                           onClick={() => setShowApproach((prev) => !prev)}
                           className="flex w-full justify-between text-left"
                         >
-                          <span className="text-xs uppercase tracking-widest text-zinc-600">
+                          <span className="text-xs font-medium text-white/80">
                             Answer Approach
                           </span>
 
-                          <span className="text-xs text-orange-300">
+                          <span className="text-xs font-bold text-white">
                             {showApproach ? "Hide" : "Reveal"}
                           </span>
                         </button>
 
                         {showApproach && (
-                          <p className="mt-4 text-sm leading-7 text-zinc-300">
+                          <p className="mt-4 text-sm leading-7 text-white/95">
                             {currentQuestion.answerApproach}
                           </p>
                         )}
@@ -658,7 +658,7 @@ const [isGeneratingResume, setIsGeneratingResume] = useState(false);
                       {/* Notes */}
 
                       <div className="mt-6">
-                        <p className="mb-2 text-xs uppercase tracking-widest text-zinc-600">
+                        <p className="mb-2 text-xs font-medium text-white/70">
                           Your Draft Answer
                         </p>
 
@@ -671,7 +671,7 @@ const [isGeneratingResume, setIsGeneratingResume] = useState(false);
                             }))
                           }
                           placeholder="Write your answer here..."
-                          className="h-32 w-full resize-none rounded-xl border border-white/10 bg-[#191919] p-4 text-sm text-zinc-200 outline-none placeholder:text-zinc-600 focus:border-orange-500/50"
+                          className="h-32 w-full resize-none rounded-2xl border border-white/50 bg-white/10 p-4 text-sm text-white outline-none backdrop-blur-sm placeholder:text-white/70 focus:border-white focus:bg-white/20"
                         />
                       </div>
 
@@ -681,23 +681,24 @@ const [isGeneratingResume, setIsGeneratingResume] = useState(false);
                         <button
                           disabled={activeQuestion === 0}
                           onClick={() => setActiveQuestion((prev) => prev - 1)}
-                          className="rounded-lg border border-white/10 px-4 py-2 text-sm text-zinc-300 disabled:opacity-30"
+                          className="flex items-center gap-2 rounded-xl border border-white/50 bg-white/10 px-4 py-2.5 text-sm font-medium text-white backdrop-blur-sm transition hover:bg-white/20 disabled:opacity-30"
                         >
-                          ← Previous
+                          <ArrowLeft size={16} /> Previous
                         </button>
 
                         <button
                           disabled={activeQuestion === questions.length - 1}
                           onClick={() => setActiveQuestion((prev) => prev + 1)}
-                          className="rounded-lg bg-gradient-to-r from-orange-500 to-red-500 px-5 py-2 text-sm font-medium"
+                          className="flex items-center gap-2 rounded-xl border border-white/30 px-5 py-2.5 text-sm font-semibold text-white shadow-[0_6px_18px_rgba(0,0,0,0.25)] transition hover:brightness-110 active:scale-[0.99] disabled:opacity-30"
+                          style={{ background: "#06110C" }}
                         >
-                          Next →
+                          Next <ArrowRight size={16} />
                         </button>
                       </div>
                     </div>
                   </div>
                 ) : (
-                  <div className="flex min-h-[700px] items-center justify-center text-zinc-500">
+                  <div className="flex min-h-[700px] items-center justify-center text-white/80">
                     No questions available.
                   </div>
                 )}
@@ -708,17 +709,15 @@ const [isGeneratingResume, setIsGeneratingResume] = useState(false);
             {/* RIGHT SIDEBAR */}
             {/* ================================= */}
 
-            <aside className="border-t border-white/10 p-5 lg:border-t-0">
+            <aside className="border-t border-white/25 p-5 lg:border-l lg:border-t-0">
               <div className="sticky top-6">
-                <p className="text-xs uppercase tracking-widest text-zinc-600">
-                  Interview Analysis
-                </p>
+                <p className="text-xs text-white/70">Interview Analysis</p>
 
-                <h2 className="mt-2 text-xl font-semibold text-orange-300">
+                <h2 className="mt-2 text-xl font-bold text-white">
                   Skill Gaps
                 </h2>
 
-                <p className="mt-2 text-xs leading-5 text-zinc-500">
+                <p className="mt-2 text-xs leading-5 text-white/80">
                   Areas that need improvement before your interview.
                 </p>
 
@@ -728,26 +727,24 @@ const [isGeneratingResume, setIsGeneratingResume] = useState(false);
                   {skillGaps.map((item, index) => (
                     <div
                       key={index}
-                      className={`rounded-xl border p-3 ${
+                      className={`rounded-2xl border bg-white/10 p-3 backdrop-blur-sm ${
                         item.severity === "high"
-                          ? "border-red-500/30 bg-red-500/5"
+                          ? "border-red-400/70"
                           : item.severity === "medium"
-                            ? "border-orange-500/20 bg-orange-500/5"
-                            : "border-white/10 bg-white/[0.02]"
+                            ? "border-amber-300/60"
+                            : "border-white/40"
                       }`}
                     >
                       <div className="flex items-center justify-between">
-                        <span className="text-sm text-zinc-300">
-                          {item.skill}
-                        </span>
+                        <span className="text-sm text-white">{item.skill}</span>
 
                         <span
-                          className={`text-[10px] uppercase ${
+                          className={`text-[10px] font-semibold uppercase ${
                             item.severity === "high"
                               ? "text-red-400"
                               : item.severity === "medium"
-                                ? "text-orange-400"
-                                : "text-zinc-500"
+                                ? "text-amber-300"
+                                : "text-white/70"
                           }`}
                         >
                           {item.severity}
@@ -759,22 +756,20 @@ const [isGeneratingResume, setIsGeneratingResume] = useState(false);
 
                 {/* Match Score */}
 
-                <div className="mt-8 border-t border-white/10 pt-6">
-                  <p className="text-xs uppercase tracking-widest text-zinc-600">
-                    Resume Match
-                  </p>
+                <div className="mt-8 border-t border-white/25 pt-6">
+                  <p className="text-xs text-white/70">Resume Match</p>
 
                   <div className="mt-3 flex items-end gap-2">
-                    <span className="text-5xl font-semibold text-transparent bg-gradient-to-r from-orange-400 to-red-400 bg-clip-text">
+                    <span className="text-5xl font-bold text-white drop-shadow-sm">
                       {data?.matchScore ?? 0}
                     </span>
 
-                    <span className="mb-2 text-sm text-zinc-600">/ 100</span>
+                    <span className="mb-2 text-sm text-white/70">/ 100</span>
                   </div>
 
-                  <div className="mt-4 h-2 overflow-hidden rounded-full bg-white/5">
+                  <div className="mt-4 h-2 overflow-hidden rounded-full bg-white/20">
                     <div
-                      className="h-full rounded-full bg-gradient-to-r from-orange-400 to-red-500"
+                      className="h-full rounded-full bg-white"
                       style={{
                         width: `${data?.matchScore ?? 0}%`,
                       }}
@@ -784,10 +779,8 @@ const [isGeneratingResume, setIsGeneratingResume] = useState(false);
 
                 {/* Priority */}
 
-                <div className="mt-8 border-t border-white/10 pt-6">
-                  <p className="text-xs uppercase tracking-widest text-zinc-600">
-                    Highest Priority
-                  </p>
+                <div className="mt-8 border-t border-white/25 pt-6">
+                  <p className="text-xs text-white/70">Highest Priority</p>
 
                   <div className="mt-4 space-y-3">
                     {skillGaps
@@ -797,11 +790,13 @@ const [isGeneratingResume, setIsGeneratingResume] = useState(false);
                           key={index}
                           className="flex items-center justify-between"
                         >
-                          <span className="text-sm text-zinc-300">
+                          <span className="text-sm text-white">
                             {item.skill}
                           </span>
 
-                          <span className="text-xs text-red-400">HIGH</span>
+                          <span className="text-xs font-semibold text-red-400">
+                            HIGH
+                          </span>
                         </div>
                       ))}
                   </div>
@@ -811,7 +806,7 @@ const [isGeneratingResume, setIsGeneratingResume] = useState(false);
           </div>
         </div>
       </div>
-    </div>
+    </main>
   );
 };
 

@@ -1,10 +1,10 @@
 import { createBrowserRouter } from "react-router";
 import { lazy } from "react";
 import { Suspense } from "react";
-const TermAndCondition = lazy(()=>import( "../components/TermAndCondition"));
-const PublicLayout  = lazy(()=>import("../components/PublicLayout")) ;
-const  Loading  = lazy(()=>import("../components/Loading")) ;
-const  NotFound = lazy(()=>import("../components/NotFound")) ;
+const TermAndCondition = lazy(() => import("../components/TermAndCondition"));
+const PublicLayout = lazy(() => import("../components/PublicLayout"));
+const Loading = lazy(() => import("../components/Loading"));
+const NotFound = lazy(() => import("../components/NotFound"));
 const Login = lazy(() => import("../features/auth/pages/Login"));
 const Register = lazy(() => import("../features/auth/pages/Register"));
 
@@ -15,14 +15,14 @@ const Home = lazy(() => import("../features/interview/ui/Home"));
 const Interview = lazy(() => import("../features/interview/ui/Interview"));
 
 const AppRoutes = createBrowserRouter([
- {
-   path:"*",
-   element:(<Suspense fallback = {<Loading/>}>
-    <NotFound/>
-
-   </Suspense>)
-
- },
+  {
+    path: "*",
+    element: (
+      <Suspense fallback={<Loading />}>
+        <NotFound />
+      </Suspense>
+    ),
+  },
 
   {
     path: "/",
@@ -44,14 +44,14 @@ const AppRoutes = createBrowserRouter([
           </Suspense>
         ),
       },
-   {
-    path:"term-condition",
-    element:(<Suspense fallback = {<Loading/>}>
-         <TermAndCondition/>
-    </Suspense>)
-   }
-
-
+      {
+        path: "term-condition",
+        element: (
+          <Suspense fallback={<Loading />}>
+            <TermAndCondition />
+          </Suspense>
+        ),
+      },
     ],
   },
 
@@ -70,7 +70,6 @@ const AppRoutes = createBrowserRouter([
           </Suspense>
         ),
         children: [
-           
           {
             path: "home",
             element: (

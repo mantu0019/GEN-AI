@@ -38,26 +38,13 @@ export const report = async ({ interViewDataId }) => {
 
 export const getAllReport = async () => {
   try {
-    const res = await authInstanceApi("/api/interview");
+    const res = await authInstanceApi.get("/api/interview");
     return res.data;
   } catch (error) {
     console.log("something went wrong from services getAllReport", error);
     throw error;
   }
 };
-
-// export const generateResumePdf = async (interviewReportId) => {
-//   try {
-//     const res = await authInstanceApi.post(`/api/interview/resume/pdf/${interviewReportId}`);
-
-//     return res.data;
-//   } catch (error) {
-//     console.log("something went wrong from services generateResumePdf");
-//     throw error;
-//   }
-// };
-
-
 
 export const generateResumePdf = async (interviewReportId) => {
   try {
@@ -66,15 +53,12 @@ export const generateResumePdf = async (interviewReportId) => {
       {},
       {
         responseType: "blob",
-      }
+      },
     );
 
     return res.data;
   } catch (error) {
-    console.log(
-      "something went wrong from services generateResumePdf",
-      error
-    );
+    console.log("something went wrong from services generateResumePdf", error);
 
     throw error;
   }

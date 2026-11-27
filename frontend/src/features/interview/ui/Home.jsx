@@ -3,7 +3,28 @@ import { useAuth } from "../../auth/hook/useAuth";
 import { useInterview } from "../hooks/useInterview";
 import Loading from "../../../components/Loading";
 import { useNavigate } from "react-router";
+import {
+  ArrowRight,
+  Briefcase,
+  FileText,
+  Lightbulb,
+  Sparkles,
+  Upload,
+  User,
+  X,
+} from "lucide-react";
+
 const MAX_FILE_SIZE = 3 * 1024 * 1024; // 3MB
+
+// Shared glass styles (same theme as Login / Register / GetMe / Interview)
+const glassCard = {
+  background: "rgba(255,255,255,0.12)",
+  backdropFilter: "blur(14px) saturate(140%)",
+  WebkitBackdropFilter: "blur(14px) saturate(140%)",
+};
+
+const inputClass =
+  "w-full resize-none rounded-2xl border border-white/50 bg-white/10 text-sm leading-6 text-white outline-none backdrop-blur-sm transition placeholder:text-white/70 focus:border-white focus:bg-white/20";
 
 const Home = () => {
   const { authData } = useAuth();
@@ -16,8 +37,6 @@ const Home = () => {
     getAllReportByUser,
   } = useInterview();
 
- 
-
   useEffect(() => {
     const reports = async () => {
       const res = await getAllReportByUser();
@@ -25,7 +44,6 @@ const Home = () => {
     };
     reports();
   }, [getAllReportByUser]);
-   
 
   const fileInputRef = useRef(null);
 
@@ -84,7 +102,7 @@ const Home = () => {
       file.type !== "application/pdf" &&
       !file.name.toLowerCase().endsWith(".pdf")
     ) {
-      al("Only PDF files are allowed.");
+      setError("Only PDF files are allowed.");
       return;
     }
 
@@ -159,92 +177,88 @@ const Home = () => {
   };
 
   return (
-    <main className="min-h-screen bg-[#080808] text-white">
-      {/* Background */}
-      <div className="fixed inset-0 -z-0 overflow-hidden pointer-events-none">
-        <div className="absolute left-[-250px] top-[-250px] h-[500px] w-[500px] rounded-full bg-orange-600/10 blur-[150px]" />
+    <main className="relative min-h-screen text-white">
+      {/* BACKGROUND IMAGE */}
 
-        <div className="absolute right-[-250px] top-[20%] h-[500px] w-[500px] rounded-full bg-red-600/10 blur-[160px]" />
+      <div
+        className="fixed inset-0 bg-cover bg-center bg-no-repeat"
+        style={{ backgroundImage: "url('/home.avif')" }}
+      />
 
-        <div className="absolute bottom-[-300px] left-[35%] h-[500px] w-[500px] rounded-full bg-orange-500/5 blur-[150px]" />
+      {/* DARK OVERLAY */}
+
+      <div className="fixed inset-0 bg-black/35 pointer-events-none" />
+
+      {/* BRAND */}
+
+      <div className="absolute left-6 top-6 z-20 flex items-center gap-2 sm:left-10">
+        <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/40 bg-white/20 shadow-md backdrop-blur-md">
+          <span className="text-lg font-bold text-white">J</span>
+        </div>
+
+        <span className="hidden text-lg font-bold tracking-tight text-white drop-shadow sm:inline">
+          JobPilot AI
+        </span>
       </div>
+
+      {/* PROFILE BUTTON */}
+
       <button
         onClick={() => navigate("/dashboard/profile")}
-        className="
-    group fixed right-6 top-6 z-50
-    flex items-center gap-2
-    rounded-xl
-    border border-orange-500/20
-    bg-[#111111]/80
-    px-4 py-2.5
-    text-sm font-medium text-zinc-300
-    shadow-lg shadow-black/30
-    backdrop-blur-xl
-    transition-all duration-300
-    hover:border-orange-500/50
-    hover:bg-orange-500/10
-    hover:text-orange-400
-    hover:shadow-orange-500/10
-    active:scale-95
-  "
+        className="group fixed right-6 top-6 z-50 flex items-center gap-2 rounded-xl border border-white/40 bg-white/15 px-4 py-2.5 text-[13px] font-medium text-white shadow-md backdrop-blur-md transition-all duration-300 hover:bg-white/25 active:scale-95"
       >
-        <span
-          className="
-      flex h-8 w-8 items-center justify-center
-      rounded-lg
-      bg-gradient-to-br from-orange-500/20 to-red-500/20
-      text-orange-400
-      transition-transform duration-300
-      group-hover:scale-110
-    "
-        >
-          👤
-        </span>
+        <User size={16} />
 
         <span>My Profile</span>
 
-        <span className="text-zinc-600 transition-all duration-300 group-hover:translate-x-1 group-hover:text-orange-400">
-          →
-        </span>
+        <ArrowRight
+          size={15}
+          className="transition-transform duration-300 group-hover:translate-x-1"
+        />
       </button>
+
       {/* Content */}
-      <div className="relative z-10 mx-auto w-full max-w-7xl px-5 py-12 sm:px-8">
+
+      <div className="relative z-10 mx-auto w-full max-w-7xl px-5 py-24 sm:px-8">
         {/* Heading */}
+
         <div className="mb-10 text-center">
-          <h1 className="text-3xl font-bold tracking-tight sm:text-5xl">
-            Create Your Custom{" "}
-            <span className="bg-gradient-to-r from-orange-400 via-red-400 to-orange-500 bg-clip-text text-transparent">
-              Interview Plan
-            </span>
+          <h1 className="text-3xl font-bold tracking-tight text-white drop-shadow-sm sm:text-5xl">
+            Create Your Custom Interview Plan
           </h1>
 
-          <p className="mx-auto mt-3 max-w-2xl text-sm leading-6 text-zinc-400 sm:text-base">
+          <p className="mx-auto mt-3 max-w-2xl text-sm leading-6 text-white/85 sm:text-base">
             Let our AI analyze the job requirements and your unique profile to
             build a winning interview strategy.
           </p>
         </div>
 
         {/* Main Card */}
-        <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#111111]/90 shadow-2xl shadow-black/40 backdrop-blur-xl">
+
+        <div
+          className="overflow-hidden rounded-[32px] border border-white/40 shadow-[0_20px_60px_rgba(0,0,0,0.25)]"
+          style={glassCard}
+        >
           {/* Form */}
+
           <div className="grid lg:grid-cols-2">
             {/* ================================= */}
             {/* JOB DESCRIPTION */}
             {/* ================================= */}
 
-            <section className="border-b border-white/10 p-5 sm:p-7 lg:border-b-0 lg:border-r">
+            <section className="border-b border-white/25 p-5 sm:p-7 lg:border-b-0 lg:border-r">
               <div className="mb-4 flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-orange-500/15 text-orange-400">
-                    💼
+                  <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/40 bg-white/15 text-white">
+                    <Briefcase size={16} />
                   </span>
 
-                  <h2 className="font-semibold text-orange-300">
+                  <h2 className="font-semibold text-white">
                     Target Job Description
                   </h2>
                 </div>
 
-                <span className="rounded-md border border-white/10 bg-white/5 px-2 py-1 text-[10px] text-zinc-500">
+                <span className="rounded-md border border-white/40 bg-white/10 px-2 py-1 text-[10px] font-medium text-white/80">
                   REQUIRED
                 </span>
               </div>
@@ -257,28 +271,10 @@ const Home = () => {
                   placeholder={`Paste the full job description here...
 
 e.g. "Senior Frontend Engineer at Google requires proficiency in React, TypeScript, and large-scale system design..."`}
-                  className="
-                    h-[390px]
-                    w-full
-                    resize-none
-                    rounded-xl
-                    border
-                    border-white/10
-                    bg-[#191919]
-                    p-5
-                    text-sm
-                    leading-6
-                    text-zinc-200
-                    outline-none
-                    placeholder:text-zinc-600
-                    transition
-                    focus:border-orange-500/50
-                    focus:ring-1
-                    focus:ring-orange-500/20
-                  "
+                  className={`${inputClass} h-[390px] p-5`}
                 />
 
-                <span className="absolute bottom-3 right-4 text-[10px] text-zinc-600">
+                <span className="absolute bottom-3 right-4 text-[10px] text-white/70">
                   {jobDescription.length}/5000 chars
                 </span>
               </div>
@@ -290,11 +286,11 @@ e.g. "Senior Frontend Engineer at Google requires proficiency in React, TypeScri
 
             <section className="p-5 sm:p-7">
               <div className="mb-5 flex items-center gap-2">
-                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-orange-500/15 text-orange-400">
-                  👤
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/40 bg-white/15 text-white">
+                  <User size={16} />
                 </span>
 
-                <h2 className="font-semibold text-orange-300">
+                <h2 className="font-semibold text-white">
                   {authData.userDetail.username}
                 </h2>
               </div>
@@ -302,9 +298,7 @@ e.g. "Senior Frontend Engineer at Google requires proficiency in React, TypeScri
               {/* Upload heading */}
 
               <div className="mb-3 flex items-center gap-2">
-                <p className="text-xs font-medium text-zinc-300">
-                  Upload Resume
-                </p>
+                <p className="text-xs font-medium text-white">Upload Resume</p>
 
                 <span className="text-[10px] font-semibold text-red-400">
                   RECOMMENDED
@@ -321,41 +315,25 @@ e.g. "Senior Frontend Engineer at Google requires proficiency in React, TypeScri
                   onDragLeave={handleDragLeave}
                   onDrop={handleDrop}
                   onClick={() => fileInputRef.current?.click()}
-                  className={`
-                    group
-                    flex
-                    min-h-[170px]
-                    cursor-pointer
-                    flex-col
-                    items-center
-                    justify-center
-                    rounded-xl
-                    border
-                    border-dashed
-                    px-5
-                    text-center
-                    transition-all
-                    duration-300
-                    ${
-                      isDragging
-                        ? "border-orange-400 bg-orange-500/10 scale-[1.01]"
-                        : "border-zinc-600 bg-[#191919] hover:border-orange-500/60 hover:bg-[#1d1d1d]"
-                    }
-                  `}
+                  className={`group flex min-h-[170px] cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed px-5 text-center backdrop-blur-sm transition-all duration-300 ${
+                    isDragging
+                      ? "scale-[1.01] border-white bg-white/25"
+                      : "border-white/60 bg-white/10 hover:border-white hover:bg-white/20"
+                  }`}
                 >
                   {/* Upload icon */}
 
-                  <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-orange-500/10 text-xl transition group-hover:scale-110 group-hover:bg-orange-500/20">
-                    ⬆
+                  <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full border border-white/40 bg-white/15 text-white transition group-hover:scale-110">
+                    <Upload size={20} />
                   </div>
 
-                  <p className="text-sm font-semibold text-zinc-200">
+                  <p className="text-sm font-semibold text-white">
                     {isDragging
                       ? "Drop your resume here"
                       : "Click to upload or drag & drop"}
                   </p>
 
-                  <p className="mt-2 text-xs text-zinc-500">
+                  <p className="mt-2 text-xs text-white/75">
                     PDF only • Maximum 3MB
                   </p>
 
@@ -372,17 +350,17 @@ e.g. "Senior Frontend Engineer at Google requires proficiency in React, TypeScri
                 /* SELECTED FILE */
                 /* ================================= */
 
-                <div className="flex items-center gap-4 rounded-xl border border-orange-500/20 bg-orange-500/5 p-4">
-                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-red-500/10 text-xl">
-                    📄
+                <div className="flex items-center gap-4 rounded-2xl border border-white/50 bg-white/15 p-4 backdrop-blur-sm">
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-white/40 bg-white/15 text-white">
+                    <FileText size={22} />
                   </div>
 
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium text-zinc-200">
+                    <p className="truncate text-sm font-medium text-white">
                       {resume.name}
                     </p>
 
-                    <p className="mt-1 text-xs text-zinc-500">
+                    <p className="mt-1 text-xs text-white/75">
                       {formatFileSize(resume.size)}
                     </p>
                   </div>
@@ -390,9 +368,10 @@ e.g. "Senior Frontend Engineer at Google requires proficiency in React, TypeScri
                   <button
                     type="button"
                     onClick={removeResume}
-                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-zinc-500 transition hover:bg-red-500/10 hover:text-red-400"
+                    aria-label="Remove resume"
+                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-white/80 transition hover:bg-red-500/20 hover:text-red-400"
                   >
-                    ✕
+                    <X size={18} />
                   </button>
                 </div>
               )}
@@ -402,20 +381,20 @@ e.g. "Senior Frontend Engineer at Google requires proficiency in React, TypeScri
               {/* ================================= */}
 
               <div className="my-6 flex items-center gap-4">
-                <div className="h-px flex-1 bg-white/10" />
+                <div className="h-px flex-1 bg-white/25" />
 
-                <span className="text-[10px] font-medium uppercase text-zinc-600">
+                <span className="text-[10px] font-medium uppercase text-white/70">
                   OR
                 </span>
 
-                <div className="h-px flex-1 bg-white/10" />
+                <div className="h-px flex-1 bg-white/25" />
               </div>
 
               {/* ================================= */}
               {/* SELF DESCRIPTION */}
               {/* ================================= */}
 
-              <label className="mb-3 block text-xs font-medium text-zinc-300">
+              <label className="mb-3 block text-xs font-medium text-white">
                 Quick Self-Description
               </label>
 
@@ -423,33 +402,17 @@ e.g. "Senior Frontend Engineer at Google requires proficiency in React, TypeScri
                 value={selfDescription}
                 onChange={(e) => setSelfDescription(e.target.value)}
                 placeholder="Briefly describe your experience, key skills, and years of experience if you don't have a resume handy..."
-                className="
-                  h-[145px]
-                  w-full
-                  resize-none
-                  rounded-xl
-                  border
-                  border-white/10
-                  bg-[#191919]
-                  p-4
-                  text-sm
-                  leading-6
-                  text-zinc-200
-                  outline-none
-                  placeholder:text-zinc-600
-                  transition
-                  focus:border-orange-500/50
-                  focus:ring-1
-                  focus:ring-orange-500/20
-                "
+                className={`${inputClass} h-[145px] p-4`}
               />
 
               {/* Info */}
 
-              <div className="mt-5 rounded-lg border border-white/10 bg-white/[0.02] px-4 py-3">
-                <p className="text-xs leading-5 text-zinc-500">
-                  💡 Either a Resume or a Self-Description is required to
-                  generate a personalized plan.
+              <div className="mt-5 flex items-start gap-2 rounded-2xl border border-white/40 bg-white/10 px-4 py-3 backdrop-blur-sm">
+                <Lightbulb size={14} className="mt-0.5 shrink-0 text-white" />
+
+                <p className="text-xs leading-5 text-white/85">
+                  Either a Resume or a Self-Description is required to generate
+                  a personalized plan.
                 </p>
               </div>
             </section>
@@ -460,8 +423,8 @@ e.g. "Senior Frontend Engineer at Google requires proficiency in React, TypeScri
           {/* ================================= */}
 
           {error && (
-            <div className="border-t border-red-500/10 bg-red-500/5 px-6 py-3">
-              <p className="text-xs text-red-400">⚠ {error}</p>
+            <div className="border-t border-red-500/40 px-6 py-3">
+              <p className="text-[14px] text-red-400">⚠ {error}</p>
             </div>
           )}
 
@@ -469,52 +432,34 @@ e.g. "Senior Frontend Engineer at Google requires proficiency in React, TypeScri
           {/* FOOTER */}
           {/* ================================= */}
 
-          <div className="flex flex-col gap-5 border-t border-white/10 bg-[#0e0e0e] p-5 sm:flex-row sm:items-center sm:justify-between sm:px-7">
+          <div className="flex flex-col gap-5 border-t border-white/25 bg-black/10 p-5 sm:flex-row sm:items-center sm:justify-between sm:px-7">
             <div>
-              <p className="text-xs font-medium text-orange-300">
-                ✦ AI-Powered Strategy Generation
+              <p className="flex items-center gap-1.5 text-xs font-medium text-white">
+                <Sparkles size={14} />
+                AI-Powered Strategy Generation
               </p>
 
-              <p className="mt-1 text-[11px] text-zinc-600">
+              <p className="mt-1 text-[11px] text-white/70">
                 Usually takes around 30 seconds
               </p>
             </div>
 
             <button
               onClick={handleGenerate}
-              className="
-                group
-                flex
-                items-center
-                justify-center
-                gap-2
-                rounded-xl
-                bg-gradient-to-r
-                from-orange-500
-                to-red-500
-                px-7
-                py-3.5
-                text-sm
-                font-semibold
-                text-white
-                shadow-lg
-                shadow-orange-500/20
-                transition-all
-                duration-300
-                hover:-translate-y-0.5
-                hover:shadow-orange-500/30
-                active:translate-y-0
-              "
+              className="group flex h-[50px] items-center justify-center gap-2 rounded-2xl border border-white/30 px-7 text-[15px] font-semibold text-white shadow-[0_6px_18px_rgba(0,0,0,0.25)] transition-all duration-300 hover:brightness-110 active:scale-[0.99]"
+              style={{ background: "#06110C" }}
             >
-              ✦ Generate My Interview Strategy
-              <span className="transition-transform duration-300 group-hover:translate-x-1">
-                →
-              </span>
+              <Sparkles size={16} />
+              Generate My Interview Strategy
+              <ArrowRight
+                size={16}
+                className="transition-transform duration-300 group-hover:translate-x-1"
+              />
             </button>
           </div>
         </div>
 
-        {/* Bottom links */}
+        {/* Reports */}
 
         <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {reports.map((elem) => {
@@ -522,48 +467,28 @@ e.g. "Senior Frontend Engineer at Google requires proficiency in React, TypeScri
               <div
                 key={elem._id}
                 onClick={() => navigate(`/dashboard/interview/${elem._id}`)}
-                className="
-          group cursor-pointer
-          rounded-2xl
-          border border-white/10
-          bg-[#151515]
-          p-5
-          transition-all duration-300
-          hover:-translate-y-1
-          hover:border-orange-500/40
-          hover:bg-[#1b1b1b]
-          hover:shadow-xl
-          hover:shadow-orange-500/10
-          active:scale-[0.98]
-        "
+                className="group cursor-pointer rounded-3xl border border-white/40 p-5 shadow-[0_10px_30px_rgba(0,0,0,0.2)] transition-all duration-300 hover:-translate-y-1 hover:border-white/70 active:scale-[0.98]"
+                style={glassCard}
               >
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-xs text-zinc-500">Interview Report</p>
+                    <p className="text-xs text-white/70">Interview Report</p>
 
                     <h3 className="mt-1 text-lg font-semibold text-white">
                       AI Interview Analysis
                     </h3>
                   </div>
 
-                  <div
-                    className="
-              flex h-12 w-12 items-center justify-center
-              rounded-full
-              border border-orange-500/30
-              bg-orange-500/10
-              text-lg font-bold text-orange-400
-            "
-                  >
+                  <div className="flex h-12 w-12 items-center justify-center rounded-full border border-white/50 bg-white/15 text-sm font-bold text-white">
                     {elem.matchScore}%
                   </div>
                 </div>
 
                 <div className="mt-5 flex items-center justify-between">
-                  <span className="text-xs text-zinc-500">Match Score</span>
+                  <span className="text-xs text-white/70">Match Score</span>
 
-                  <span className="text-xs font-medium text-orange-400 transition group-hover:translate-x-1">
-                    View Report →
+                  <span className="flex items-center gap-1 text-xs font-semibold text-white transition group-hover:translate-x-1">
+                    View Report <ArrowRight size={13} />
                   </span>
                 </div>
               </div>
@@ -571,18 +496,14 @@ e.g. "Senior Frontend Engineer at Google requires proficiency in React, TypeScri
           })}
         </div>
 
-        <div className="mt-6 flex justify-center gap-6 text-[11px] text-zinc-600">
-          <button className="transition hover:text-zinc-300">
-            Privacy Policy
-          </button>
+        <div className="mt-8 flex justify-center gap-6 text-[11px] text-white/70">
+          <button className="transition hover:text-white">Privacy Policy</button>
 
-          <button className="transition hover:text-zinc-300">
+          <button className="transition hover:text-white">
             Terms of Service
           </button>
 
-          <button className="transition hover:text-zinc-300">
-            Help Center
-          </button>
+          <button className="transition hover:text-white">Help Center</button>
         </div>
       </div>
     </main>

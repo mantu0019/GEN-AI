@@ -1,19 +1,18 @@
  
-
-
 import React, { useState } from "react";
 import { useForm } from "react-hook-form";
 import { Link, useNavigate } from "react-router";
+import { Eye, EyeOff, Mail, Lock } from "lucide-react";
 import { useAuth } from "../hook/useAuth";
 import Loading from "../../../components/Loading";
 
 const Login = () => {
   const { loginByUser, isLoading, error } = useAuth();
+
   const [submitError, setSubmitError] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
 
   const navigate = useNavigate();
-
-  const [showPassword, setShowPassword] = useState(false);
 
   const {
     register,
@@ -22,246 +21,130 @@ const Login = () => {
   } = useForm();
 
   const onSubmit = async (data) => {
-    
-      setSubmitError("");
-
+    setSubmitError("");
 
     try {
       await loginByUser(data).unwrap();
-
       navigate("/dashboard/home");
-
     } catch (error) {
-      console.log(
-        "something went wrong from login data fetching",
-        error
+      console.log("Login error:", error);
+
+      setSubmitError(
+        error?.message || "Invalid email or password"
       );
-       setSubmitError(
-      error?.message || "Invalid email or password"
-    );
-
     }
-
-
-
   };
 
-  if (isLoading) {
-    return <Loading />;
-  }
+  if (isLoading) return <Loading />;
 
   return (
-    <main className="min-h-screen bg-[#080808] text-white flex items-center justify-center p-4 sm:p-6 relative overflow-hidden">
+    <main className="relative min-h-screen overflow-hidden flex items-center justify-center px-4 py-10">
 
-      {/* ================================= */}
-      {/* BACKGROUND GLOW */}
-      {/* ================================= */}
+      {/* BACKGROUND IMAGE */}
 
-      <div className="fixed inset-0 pointer-events-none overflow-hidden">
+      <div
+        className="fixed inset-0 bg-cover bg-center bg-no-repeat"
+        style={{
+          backgroundImage: "url('/bg.jpg')",
+        }}
+      />
 
-        <div className="absolute left-[-250px] top-[-250px] h-[550px] w-[550px] rounded-full bg-orange-600/10 blur-[150px]" />
+      {/* DARK OVERLAY */}
 
-        <div className="absolute right-[-250px] top-[15%] h-[550px] w-[550px] rounded-full bg-red-600/10 blur-[160px]" />
+      <div className="fixed inset-0 bg-black/35 pointer-events-none" />
 
-        <div className="absolute bottom-[-300px] left-[35%] h-[500px] w-[500px] rounded-full bg-orange-500/5 blur-[150px]" />
+      {/* BRAND */}
+
+      <div className="absolute top-6 left-6 sm:left-10 flex items-center gap-2 z-20">
+
+        <div className="w-9 h-9 rounded-lg bg-white/20 border border-white/40 backdrop-blur-md flex items-center justify-center shadow-md">
+
+          <span className="text-white text-lg font-bold">
+            J
+          </span>
+
+        </div>
+
+        <span className="text-white font-bold text-lg tracking-tight drop-shadow">
+          JobPilot AI
+        </span>
 
       </div>
 
-      {/* ================================= */}
-      {/* MAIN CARD */}
-      {/* ================================= */}
+      {/* LOGIN CARD */}
 
-      <div className="relative z-10 w-full max-w-5xl overflow-hidden rounded-3xl border border-white/10 bg-[#111111]/90 shadow-2xl shadow-black/50 backdrop-blur-xl">
+      <div className="relative z-10 w-full max-w-[390px]">
 
-        <div className="grid grid-cols-1 lg:grid-cols-2">
+        <div
+          className="relative overflow-hidden rounded-[32px] border border-white/40 p-7 sm:p-8 shadow-[0_20px_60px_rgba(0,0,0,0.25)]"
+          style={{
+            background: "rgba(255,255,255,0.12)",
+            backdropFilter: "blur(2px) saturate(140%)",
+            WebkitBackdropFilter: "blur(22px) saturate(140%)",
+          }}
+        >
 
-          {/* ================================= */}
-          {/* LEFT SIDE */}
-          {/* ================================= */}
+          {/* TOP LIGHT */}
 
-          <div className="relative min-h-[500px] overflow-hidden border-b border-white/10 lg:border-b-0 lg:border-r">
+          <div className="absolute top-0 left-0 right-0 h-40 bg-gradient-to-b from-white/30 to-transparent pointer-events-none" />
 
-            {/* Decorative glow */}
+          <div className="relative z-10">
 
-            <div className="absolute inset-0 pointer-events-none">
+            {/* HEADING */}
 
-              <div className="absolute left-[-180px] top-[-180px] h-[450px] w-[450px] rounded-full bg-orange-600/10 blur-[120px]" />
+            <div className="text-center mb-8">
 
-              <div className="absolute bottom-[-180px] right-[-120px] h-[450px] w-[450px] rounded-full bg-red-600/10 blur-[130px]" />
+              <h1 className="text-[34px] font-bold tracking-tight text-white drop-shadow-sm">
+                Login
+              </h1>
 
-              {/* Grid */}
-
-              <div
-                className="absolute inset-0 opacity-[0.035]"
-                style={{
-                  backgroundImage:
-                    "linear-gradient(#fff 1px, transparent 1px), linear-gradient(90deg, #fff 1px, transparent 1px)",
-                  backgroundSize: "45px 45px",
-                }}
-              />
+              <p className="mt-2 text-[13px] leading-5 text-white/85">
+                Welcome back please login to your account.
+              </p>
 
             </div>
 
-            {/* Left content */}
+            {/* ERROR */}
 
-            <div className="relative z-10 flex h-full min-h-[500px] flex-col justify-between p-6 sm:p-8 lg:p-9">
+            {(submitError || error) && (
 
-              {/* Logo */}
+              <div className="mb-4 rounded-xl border border-red-500/60  backdrop-blur-md px-2 py-2">
 
-              <div className="flex items-center gap-3">
-
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-orange-400 to-red-500 shadow-lg shadow-orange-500/20">
-
-                  <span className="text-base font-black text-white">
-                    AI
-                  </span>
-
-                </div>
-
-                <span className="text-lg font-bold tracking-wide text-white">
-                  JobPilot AI
-                </span>
-
-              </div>
-
-              {/* Hero */}
-
-              <div className="mt-10 max-w-md lg:mt-0">
-
-                <p className="mb-4 text-[11px] font-semibold uppercase tracking-[4px] text-orange-400">
-                  Generative Intelligence
-                </p>
-
-                <h1 className="text-3xl font-bold leading-[1.05] tracking-tight sm:text-4xl lg:text-5xl">
-
-                  Prepare.
-
-                  <br />
-
-                  Practice.
-
-                  <br />
-
-                  <span className="bg-gradient-to-r from-orange-400 via-red-400 to-orange-500 bg-clip-text text-transparent">
-                    Succeed.
-                  </span>
-
-                </h1>
-
-                <p className="mt-5 max-w-sm text-xs leading-6 text-zinc-400 sm:text-sm">
-                  Let AI analyze your skills, experience and target role
-                  to build a personalized interview preparation strategy.
+                <p className="text-[15px] text-red-400 text-center">
+                  {submitError || error}
                 </p>
 
               </div>
 
-              {/* Bottom */}
+            )}
 
-              <div className="mt-10 flex items-end justify-between gap-5">
+            {/* FORM */}
 
-                <div>
+            <form
+              onSubmit={handleSubmit(onSubmit)}
+              className="space-y-4"
+            >
 
-                  <p className="text-[10px] uppercase tracking-widest text-zinc-600">
-                    Powered by
-                  </p>
+              {/* EMAIL */}
 
-                  <p className="mt-1 text-xs font-semibold text-zinc-300">
-                    Next Generation AI
-                  </p>
+              <div>
 
-                </div>
+                <div
+                  className={`h-[50px] flex items-center gap-3 px-4 rounded-2xl bg-white/10 border backdrop-blur-sm transition-all ${
+                    errors.email
+                      ? "border-red-300"
+                      : "border-white/50 focus-within:border-white focus-within:bg-white/20"
+                  }`}
+                >
 
-                {/* AI Circle */}
-
-                <div className="flex h-16 w-16 items-center justify-center rounded-full border border-orange-500/20 bg-orange-500/5 shadow-[0_0_50px_rgba(249,115,22,0.08)] sm:h-20 sm:w-20">
-
-                  <div className="flex h-11 w-11 items-center justify-center rounded-full border border-white/10 bg-[#151515] sm:h-14 sm:w-14">
-
-                    <span className="text-[9px] font-black tracking-[3px] text-orange-400">
-                      GEN AI
-                    </span>
-
-                  </div>
-
-                </div>
-
-              </div>
-
-            </div>
-
-          </div>
-
-          {/* ================================= */}
-          {/* RIGHT SIDE - LOGIN */}
-          {/* ================================= */}
-
-          <div className="flex items-center justify-center bg-[#0e0e0e] p-6 sm:p-8 lg:p-12">
-
-            <div className="w-full max-w-sm">
-
-              {/* Heading */}
-
-              <div className="mb-7">
-
-                <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-orange-500/20 bg-orange-500/5 px-3 py-1.5">
-
-                  <span className="h-1.5 w-1.5 rounded-full bg-orange-400" />
-
-                  <span className="text-[10px] font-semibold uppercase tracking-widest text-orange-300">
-                    Welcome back
-                  </span>
-
-                </div>
-
-                <h2 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
-                  Sign in
-                </h2>
-
-                <p className="mt-2 text-xs leading-6 text-zinc-500 sm:text-sm">
-                  Welcome back! Enter your details to continue.
-                </p>
-
-              </div>
-
-              {/* Error */}
-
-              {error && (
-
-                <div className="mb-4 rounded-xl border flex items-center justify-center border-red-500/20 capitalize bg-red-500/5 px-4 py-2.5">
-
-                  <p className="text-xs leading-5 text-red-400">
-                    ⚠ {error}
-                    
-                  </p>
-
-                </div>
-
-              )}
-
-              {/* ================================= */}
-              {/* FORM */}
-              {/* ================================= */}
-
-              <form
-                onSubmit={handleSubmit(onSubmit)}
-                className="space-y-4"
-              >
-
-                {/* EMAIL */}
-
-                <div>
-
-                  <label
-                    htmlFor="email"
-                    className="mb-1.5 block text-xs font-medium text-zinc-300"
-                  >
-                    Email
-                  </label>
+                  <Mail
+                    size={17}
+                    className="text-white/90 shrink-0"
+                  />
 
                   <input
-                    id="email"
                     type="email"
-                    placeholder="Enter your email"
+                    placeholder="Email address"
                     {...register("email", {
                       required: "Email is required",
                       pattern: {
@@ -269,161 +152,133 @@ const Login = () => {
                         message: "Enter a valid email address",
                       },
                     })}
-                    className={`h-11 w-full rounded-xl border ${
-                      errors.email
-                        ? "border-red-500/60"
-                        : "border-white/10"
-                    } bg-[#191919] px-4 text-sm text-zinc-200 outline-none transition placeholder:text-zinc-600 focus:border-orange-500/50 focus:ring-1 focus:ring-orange-500/20`}
+                    className="w-full bg-transparent outline-none text-[14px] text-white placeholder:text-white/75"
                   />
 
-                  {errors.email && (
-
-                    <p className="mt-1.5 text-xs text-red-400">
-                      {errors.email.message}
-                    </p>
-
-                  )}
-
                 </div>
 
-                {/* PASSWORD */}
+                {errors.email && (
 
-                <div>
+                  <p className="mt-1.5 ml-1 text-[14px] text-red-400">
+                    {errors.email.message}
+                  </p>
 
-                  <label
-                    htmlFor="password"
-                    className="mb-1.5 block text-xs font-medium text-zinc-300"
-                  >
-                    Password
-                  </label>
+                )}
 
-                  <div className="relative">
+              </div>
 
-                    <input
-                      id="password"
-                      type={
-                        showPassword
-                          ? "text"
-                          : "password"
-                      }
-                      placeholder="••••••••"
-                      {...register("password", {
-                        required: "Password is required",
-                        minLength: {
-                          value: 6,
-                          message:
-                            "Password must be at least 6 characters",
-                        },
-                      })}
-                      className={`h-11 w-full rounded-xl border ${
-                        errors.password
-                          ? "border-red-500/60"
-                          : "border-white/10"
-                      } bg-[#191919] px-4 pr-12 text-sm text-zinc-200 outline-none transition placeholder:text-zinc-600 focus:border-orange-500/50 focus:ring-1 focus:ring-orange-500/20`}
-                    />
+              {/* PASSWORD */}
 
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setShowPassword(
-                          (prev) => !prev
-                        )
-                      }
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-zinc-500 transition hover:text-orange-400"
-                      aria-label={
-                        showPassword
-                          ? "Hide password"
-                          : "Show password"
-                      }
-                    >
-                      {showPassword ? "🙈" : "👁️"}
-                    </button>
+              <div>
 
-                  </div>
-
-                  {errors.password && (
-
-                    <p className="mt-1.5 text-xs text-red-400">
-                      {errors.password.message}
-                    </p>
-
-                  )}
-
-                </div>
-
-                {/* REMEMBER / FORGOT */}
-
-                <div className="flex items-center justify-between">
-
-                  <label className="flex cursor-pointer items-center gap-2">
-
-                    <input
-                      type="checkbox"
-                      className="h-4 w-4 rounded border-white/10 bg-[#191919] accent-orange-500"
-                    />
-
-                    <span className="text-xs text-zinc-500">
-                      Remember me
-                    </span>
-
-                  </label>
-
-                   
-
-                </div>
-
-                {/* LOGIN */}
-
-                <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="group flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-orange-500 to-red-500 text-sm font-semibold text-white shadow-lg shadow-orange-500/20 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-orange-500/30 active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0"
+                <div
+                  className={`h-[50px] flex items-center gap-3 px-4 rounded-2xl bg-white/10 border backdrop-blur-sm transition-all ${
+                    errors.password
+                      ? "border-red-300"
+                      : "border-white/50 focus-within:border-white focus-within:bg-white/20"
+                  }`}
                 >
 
-                  {isSubmitting
-                    ? "Signing in..."
-                    : "Sign in"}
+                  <Lock
+                    size={17}
+                    className="text-white/90 shrink-0"
+                  />
 
-                  {!isSubmitting && (
-                    <span className="transition-transform duration-300 group-hover:translate-x-1">
-                      →
-                    </span>
-                  )}
+                  <input
+                    type={showPassword ? "text" : "password"}
+                    placeholder="Password"
+                    {...register("password", {
+                      required: "Password is required",
+                      minLength: {
+                        value: 6,
+                        message: "Password must be at least 6 characters",
+                      },
+                    })}
+                    className="w-full bg-transparent outline-none text-[14px] text-white placeholder:text-white/75"
+                  />
 
-                </button>
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    className="text-white/80 hover:text-white transition"
+                    aria-label={
+                      showPassword ? "Hide password" : "Show password"
+                    }
+                  >
 
-              </form>
+                    {showPassword ? (
+                      <EyeOff size={18} />
+                    ) : (
+                      <Eye size={18} />
+                    )}
 
-              {/* SIGNUP */}
+                  </button>
 
-              <p className="mt-6 text-center text-sm text-zinc-500">
+                </div>
+
+                {errors.password && (
+
+                  <p className="mt-1.5 ml-1 text-[14px] text-red-400">
+                    {errors.password.message}
+                  </p>
+
+                )}
+
+              </div>
+
+              {/* REMEMBER ME */}
+
+              <div className="flex items-center justify-between pt-1">
+
+                <label className="flex items-center gap-2.5 cursor-pointer">
+
+                  <input
+                    type="checkbox"
+                    defaultChecked
+                    className="w-4 h-4 rounded accent-white"
+                  />
+
+                  <span className="text-[13px] text-white">
+                    Remember me
+                  </span>
+
+                </label>
+
+              </div>
+
+              {/* SUBMIT BUTTON */}
+
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="w-full h-[50px] mt-2 rounded-2xl text-white text-[15px] font-semibold border border-white/30 shadow-[0_6px_18px_rgba(0,0,0,0.25)] transition-all duration-300 hover:brightness-110 active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed"
+                style={{
+                  background: "#06110C",
+                }}
+              >
+
+                {isSubmitting ? "Signing in..." : "Login"}
+
+              </button>
+
+            </form>
+
+            {/* REGISTER */}
+
+            <div className="mt-6 text-center">
+
+              <p className="text-[13px] text-white">
 
                 Don't have an account?{" "}
 
                 <Link
                   to="/register"
-                  className="font-semibold text-orange-400 transition hover:text-orange-300 hover:underline"
+                  className="font-bold text-white hover:text-white/70 transition-colors"
                 >
-                  Sign up
+                  Signup
                 </Link>
 
               </p>
-
-              {/* Bottom text */}
-
-              <div className="mt-6 flex items-center justify-center gap-3 text-[10px] text-zinc-700">
-
-                <span>AI-Powered</span>
-
-                <span className="h-1 w-1 rounded-full bg-zinc-700" />
-
-                <span>Secure Login</span>
-
-                <span className="h-1 w-1 rounded-full bg-zinc-700" />
-
-                <span>JobPilot AI</span>
-
-              </div>
 
             </div>
 
@@ -438,3 +293,4 @@ const Login = () => {
 };
 
 export default Login;
+ 
