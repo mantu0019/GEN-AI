@@ -124,7 +124,7 @@ import generateInterviewReport, {
 import interviewReportModel from "../model/interviewReport.model.js";
 
 import asyncHandler from "../utils/asyncHandler.js";
-import AppError from "../utils/AppError.js";
+import AppError from "../utils/appError.js";
 
 export const generateInterviewReportController = asyncHandler(
   async (req, res) => {
