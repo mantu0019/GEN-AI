@@ -1,4 +1,4 @@
- import { GoogleGenAI } from "@google/genai";
+import { GoogleGenAI } from "@google/genai";
 import config from "../config/config.js";
 import * as z from "zod";
 import puppeteer from "puppeteer";
@@ -141,9 +141,7 @@ preparationPlan
       config: {
         responseMimeType: "application/json",
 
-        responseJsonSchema: z.toJSONSchema(
-          interviewReportQuestion,
-        ),
+        responseJsonSchema: z.toJSONSchema(interviewReportQuestion),
       },
     });
 
@@ -155,16 +153,11 @@ preparationPlan
 
     const parsedReport = JSON.parse(rawText);
 
-    const validatedReport =
-      interviewReportQuestion.parse(parsedReport);
+    const validatedReport = interviewReportQuestion.parse(parsedReport);
 
     return validatedReport;
-
   } catch (error) {
-    console.error(
-      "Interview report generation error:",
-      error,
-    );
+    console.error("Interview report generation error:", error);
 
     throw error;
   }
@@ -184,14 +177,29 @@ const generatePdfFromHtml = async (html) => {
   try {
     console.log("Launching Puppeteer browser...");
 
+    // Get Chrome executable path
+    const executablePath = puppeteer.executablePath();
+
+    console.log(
+      "Puppeteer cache directory:",
+      process.env.PUPPETEER_CACHE_DIR || "Default cache directory",
+    );
+
+    console.log("Chrome executable path:", executablePath);
+
+    // Launch Chrome
     browser = await puppeteer.launch({
       headless: true,
+
+      executablePath,
 
       args: [
         "--no-sandbox",
         "--disable-setuid-sandbox",
         "--disable-dev-shm-usage",
         "--disable-gpu",
+        "--no-zygote",
+        "--disable-extensions",
       ],
     });
 
@@ -235,39 +243,25 @@ const generatePdfFromHtml = async (html) => {
 
     // Validate PDF
 
-    if (
-      !pdfBuffer.length ||
-      pdfBuffer.subarray(0, 5).toString() !== "%PDF-"
-    ) {
+    if (!pdfBuffer.length || pdfBuffer.subarray(0, 5).toString() !== "%PDF-") {
       throw new Error("Invalid PDF buffer generated");
     }
 
-    console.log(
-      `PDF generated successfully. Size: ${pdfBuffer.length} bytes`,
-    );
+    console.log(`PDF generated successfully. Size: ${pdfBuffer.length} bytes`);
 
     return pdfBuffer;
-
   } catch (error) {
-    console.error(
-      "PUPPETEER PDF GENERATION ERROR:",
-      error,
-    );
+    console.error("PUPPETEER PDF GENERATION ERROR:", error);
 
     throw error;
-
   } finally {
     if (browser) {
       try {
         await browser.close();
 
         console.log("Puppeteer browser closed successfully");
-
       } catch (closeError) {
-        console.error(
-          "Browser closing error:",
-          closeError,
-        );
+        console.error("Browser closing error:", closeError);
       }
     }
   }
@@ -482,18 +476,14 @@ Do not add additional JSON properties.
       config: {
         responseMimeType: "application/json",
 
-        responseJsonSchema: z.toJSONSchema(
-          resumePdfSchema,
-        ),
+        responseJsonSchema: z.toJSONSchema(resumePdfSchema),
       },
     });
 
     const rawText = response.text;
 
     if (!rawText) {
-      throw new Error(
-        "Empty response received from Gemini API",
-      );
+      throw new Error("Empty response received from Gemini API");
     }
 
     // ========================================
@@ -502,8 +492,7 @@ Do not add additional JSON properties.
 
     const parsedResponse = JSON.parse(rawText);
 
-    const validatedResponse =
-      resumePdfSchema.parse(parsedResponse);
+    const validatedResponse = resumePdfSchema.parse(parsedResponse);
 
     console.log("Resume HTML generated successfully");
 
@@ -511,19 +500,13 @@ Do not add additional JSON properties.
     // HTML TO PDF
     // ========================================
 
-    const pdfBuffer = await generatePdfFromHtml(
-      validatedResponse.html,
-    );
+    const pdfBuffer = await generatePdfFromHtml(validatedResponse.html);
 
     console.log("Resume PDF generated successfully");
 
     return pdfBuffer;
-
   } catch (error) {
-    console.error(
-      "RESUME GENERATION ERROR:",
-      error,
-    );
+    console.error("RESUME GENERATION ERROR:", error);
 
     throw error;
   }
