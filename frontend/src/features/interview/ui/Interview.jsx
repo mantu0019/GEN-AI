@@ -1,27 +1,16 @@
+ 
 import { useEffect, useMemo, useState } from "react";
 import { useInterview } from "../hooks/useInterview";
 import { useParams } from "react-router";
 import { ArrowLeft, ArrowRight, Check, Download } from "lucide-react";
 
-// Shared glass styles (same theme as Login / Register / GetMe)
+// Notion-inspired light theme
 const glassCard = {
-  background: "rgba(255,255,255,0.12)",
-  backdropFilter: "blur(14px) saturate(140%)",
-  WebkitBackdropFilter: "blur(14px) saturate(140%)",
+  background: "#FFFFFF",
+  border: "1px solid #E7E7E3",
 };
 
-const Background = () => (
-  <>
-    {/* BACKGROUND IMAGE */}
-    <div
-      className="fixed inset-0 bg-cover bg-center bg-no-repeat"
-      style={{ backgroundImage: "url('/bg.jpg')" }}
-    />
-
-    {/* DARK OVERLAY */}
-    <div className="fixed inset-0 bg-black/35 pointer-events-none" />
-  </>
-);
+const Background = () => null;
 
 const Interview = () => {
   const { interviewId } = useParams();
@@ -246,35 +235,46 @@ const Interview = () => {
   const handleResumeDownload = async () => {
     try {
       if (!interviewId) {
-        console.log("Id not found");
-        return;
+        throw new Error("Interview ID not found.");
       }
 
       setIsGeneratingResume(true);
 
+      // API se PDF Blob receive karo
       const pdfBlob = await generatedResumePdfByUser(interviewId);
 
-      console.log("PDF received:", pdfBlob);
+      // Validate response
+      if (!(pdfBlob instanceof Blob) || pdfBlob.size === 0) {
+        throw new Error("Invalid or empty PDF received from server.");
+      }
 
-      // PDF download
-      const url = window.URL.createObjectURL(
-        new Blob([pdfBlob], {
-          type: "application/pdf",
-        }),
-      );
+      // PDF MIME type validate karo
+      const blob =
+        pdfBlob.type === "application/pdf"
+          ? pdfBlob
+          : new Blob([pdfBlob], { type: "application/pdf" });
+
+      // Download URL create karo
+      const url = window.URL.createObjectURL(blob);
 
       const link = document.createElement("a");
-
       link.href = url;
-      link.download = "my-resume.pdf";
+      link.download = "JobPilot-Resume.pdf";
 
       document.body.appendChild(link);
       link.click();
-
       link.remove();
-      window.URL.revokeObjectURL(url);
+
+      // URL cleanup
+      setTimeout(() => {
+        window.URL.revokeObjectURL(url);
+      }, 1000);
     } catch (error) {
-      console.error("Resume generation failed:", error);
+      console.error("Resume download failed:", error);
+
+      alert(
+        error?.message || "Unable to download resume. Please try again.",
+      );
     } finally {
       setIsGeneratingResume(false);
     }
@@ -286,13 +286,13 @@ const Interview = () => {
 
   if (!interviewData) {
     return (
-      <main className="relative flex min-h-screen items-center justify-center text-white">
+      <main className="relative flex min-h-screen items-center justify-center bg-[#F7F7F5] text-[#202020]">
         <Background />
 
         <div className="relative z-10 text-center">
-          <div className="mx-auto mb-4 h-10 w-10 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+          <div className="mx-auto mb-4 h-10 w-10 animate-spin rounded-full border-2 border-[#E0E9E1] border-t-[#477A5B]" />
 
-          <p className="text-sm font-medium tracking-wide text-white drop-shadow">
+          <p className="text-sm font-medium tracking-wide text-[#202020]">
             Loading your interview plan...
           </p>
         </div>
@@ -305,68 +305,66 @@ const Interview = () => {
   // --------------------------------
 
   const navBtn = (active) =>
-    `w-full rounded-2xl border px-3.5 py-3 text-left text-[13px] font-medium transition-all ${
+    `w-full rounded-xl border px-3.5 py-3 text-left text-[13px] font-medium transition-all ${
       active
-        ? "border-white/30 bg-[#06110C] text-white shadow-[0_6px_18px_rgba(0,0,0,0.25)]"
-        : "border-transparent text-white/80 hover:bg-white/10 hover:text-white"
+        ? "border-[#DCE8DE] bg-[#EAF2EC] text-[#386448]"
+        : "border-transparent text-[#626B63] hover:bg-[#F5F8F5] hover:text-[#202020]"
     }`;
 
   return (
-    <main className="relative min-h-screen text-white">
+    <main className="relative min-h-screen bg-[#F7F7F5] text-[#202020]">
       <Background />
 
       <div className="relative z-10 mx-auto max-w-[1500px] p-3 sm:p-5 lg:p-8">
-        {/* Main Card */}
+        {/* MAIN CARD */}
 
         <div
-          className="overflow-hidden rounded-[32px] border border-white/40 shadow-[0_20px_60px_rgba(0,0,0,0.25)]"
+          className="overflow-hidden rounded-[24px] border border-[#E7E7E3] shadow-[0_4px_20px_rgba(0,0,0,0.03)]"
           style={glassCard}
         >
           <div className="grid min-h-[750px] grid-cols-1 lg:grid-cols-[250px_minmax(0,1fr)_290px]">
-            {/* ================================= */}
             {/* LEFT SIDEBAR */}
-            {/* ================================= */}
 
-            <aside className="border-b border-white/25 lg:border-b-0 lg:border-r">
+            <aside className="border-b border-[#E7E7E3] lg:border-b-0 lg:border-r">
               <div className="flex h-full flex-col p-5">
-                {/* Brand */}
+                {/* BRAND */}
 
                 <div className="mb-6 flex items-center gap-2">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/40 bg-white/20 shadow-md backdrop-blur-md">
-                    <span className="text-lg font-bold text-white">J</span>
+                  <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#E7E7E3] bg-[#F5F8F5]">
+                    <span className="text-lg font-bold text-[#477A5B]">J</span>
                   </div>
 
-                  <span className="text-lg font-bold tracking-tight text-white drop-shadow">
+                  <span className="text-lg font-bold tracking-tight text-[#202020]">
                     JobPilot AI
                   </span>
                 </div>
 
                 <div className="mb-4 flex items-center justify-between">
                   <div>
-                    <p className="text-[11px] text-white/70">Interview</p>
+                    <p className="text-[11px] text-[#787878]">Interview</p>
 
-                    <h1 className="mt-1 text-sm font-semibold text-white">
+                    <h1 className="mt-1 text-sm font-semibold text-[#202020]">
                       {data?.title || "Interview Plan"}
                     </h1>
                   </div>
 
-                  <span className="text-[11px] text-white/80">
+                  <span className="text-[11px] text-[#626B63]">
                     {overallProgress}%
                   </span>
                 </div>
 
-                {/* Progress */}
+                {/* PROGRESS */}
 
-                <div className="mb-6 h-1.5 overflow-hidden rounded-full bg-white/20">
+                <div className="mb-6 h-1.5 overflow-hidden rounded-full bg-[#F5F8F5]">
                   <div
-                    className="h-full rounded-full bg-white transition-all duration-500"
+                    className="h-full rounded-full bg-[#477A5B] transition-all duration-500"
                     style={{
                       width: `${overallProgress}%`,
                     }}
                   />
                 </div>
 
-                {/* Navigation */}
+                {/* NAVIGATION */}
 
                 <nav className="space-y-2">
                   <button
@@ -406,16 +404,16 @@ const Interview = () => {
                   </button>
                 </nav>
 
-                {/* Questions */}
+                {/* QUESTIONS */}
 
                 {activeSection !== "roadmap" && (
                   <div className="mt-8 flex min-h-0 flex-1 flex-col">
                     <div className="mb-3 flex justify-between">
-                      <p className="text-xs font-medium text-white/80">
+                      <p className="text-xs font-medium text-[#626B63]">
                         Questions
                       </p>
 
-                      <p className="text-[11px] text-white/70">
+                      <p className="text-[11px] text-[#787878]">
                         {sectionProgress(activeSection).done}/
                         {sectionProgress(activeSection).total}
                       </p>
@@ -425,7 +423,7 @@ const Interview = () => {
                       value={search}
                       onChange={(e) => setSearch(e.target.value)}
                       placeholder="Search questions..."
-                      className="mb-3 w-full rounded-xl border border-white/50 bg-white/10 px-3.5 py-2.5 text-xs text-white outline-none backdrop-blur-sm placeholder:text-white/70 focus:border-white focus:bg-white/20"
+                      className="mb-3 w-full rounded-xl border border-[#E7E7E3] bg-[#FAFAF9] px-3.5 py-2.5 text-xs text-[#202020] outline-none placeholder:text-[#929292] focus:border-[#477A5B] focus:bg-white"
                     />
 
                     <div className="max-h-[380px] space-y-1 overflow-y-auto pr-1">
@@ -435,16 +433,16 @@ const Interview = () => {
                           onClick={() => setActiveQuestion(item._index)}
                           className={`w-full rounded-xl px-3 py-2 text-left text-xs transition ${
                             activeQuestion === item._index
-                              ? "bg-white/25 text-white"
-                              : "text-white/75 hover:bg-white/10"
+                              ? "bg-[#EAF2EC] text-[#386448]"
+                              : "text-[#787878] hover:bg-[#FAFAF9]"
                           }`}
                         >
                           <div className="flex items-center gap-2">
                             <span
                               className={`h-1.5 w-1.5 rounded-full ${
                                 reviewed[activeSection]?.has(item._index)
-                                  ? "bg-white"
-                                  : "bg-white/30"
+                                  ? "bg-[#477A5B]"
+                                  : "bg-[#DCDCD6]"
                               }`}
                             />
                             Question {item._index + 1}
@@ -455,13 +453,12 @@ const Interview = () => {
                   </div>
                 )}
 
-                {/* Resume download */}
+                {/* RESUME DOWNLOAD */}
 
                 <button
                   disabled={isGeneratingResume}
                   onClick={handleResumeDownload}
-                  className="mt-6 flex h-[50px] w-full items-center justify-center gap-2.5 rounded-2xl border border-white/30 text-[14px] font-semibold text-white shadow-[0_6px_18px_rgba(0,0,0,0.25)] transition-all duration-300 hover:brightness-110 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
-                  style={{ background: "#06110C" }}
+                  className="mt-6 flex h-[50px] w-full items-center justify-center gap-2.5 rounded-xl border border-[#477A5B] bg-[#477A5B] text-[14px] font-semibold text-white shadow-[0_2px_8px_rgba(71,122,91,0.12)] transition-all duration-300 hover:bg-[#386448] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {isGeneratingResume ? (
                     <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
@@ -476,9 +473,7 @@ const Interview = () => {
               </div>
             </aside>
 
-            {/* ================================= */}
-            {/* MAIN */}
-            {/* ================================= */}
+            {/* MAIN CONTENT */}
 
             <main className="min-w-0">
               <div className="min-h-[750px] p-5 sm:p-8">
@@ -487,11 +482,11 @@ const Interview = () => {
                 {activeSection === "roadmap" ? (
                   <div className="mx-auto max-w-3xl">
                     <div className="mb-8">
-                      <p className="text-xs text-white/70">
+                      <p className="text-xs text-[#787878]">
                         AI Preparation Plan
                       </p>
 
-                      <h1 className="mt-2 text-[30px] font-bold tracking-tight text-white drop-shadow-sm">
+                      <h1 className="mt-2 text-[30px] font-bold tracking-tight text-[#202020]">
                         {preparationPlan.length}-Day Roadmap
                       </h1>
                     </div>
@@ -503,7 +498,7 @@ const Interview = () => {
                         return (
                           <div
                             key={dayIndex}
-                            className="overflow-hidden rounded-2xl border border-white/40 bg-white/10 backdrop-blur-sm"
+                            className="overflow-hidden rounded-2xl border border-[#E7E7E3] bg-white"
                           >
                             <button
                               onClick={() =>
@@ -511,31 +506,31 @@ const Interview = () => {
                                   activeDay === dayIndex ? -1 : dayIndex,
                                 )
                               }
-                              className="flex w-full items-center justify-between p-4 text-left hover:bg-white/10"
+                              className="flex w-full items-center justify-between p-4 text-left transition hover:bg-[#FAFAF9]"
                             >
                               <div className="flex items-center gap-4">
-                                <span className="flex h-9 w-9 items-center justify-center rounded-full border border-white/40 bg-white/15 text-xs font-semibold">
+                                <span className="flex h-9 w-9 items-center justify-center rounded-full border border-[#E0E9E1] bg-[#EAF2EC] text-xs font-semibold text-[#477A5B]">
                                   {day.day}
                                 </span>
 
                                 <div>
-                                  <p className="text-sm text-white">
+                                  <p className="text-sm font-medium text-[#202020]">
                                     {day.focus}
                                   </p>
 
-                                  <p className="mt-1 text-[11px] text-white/70">
+                                  <p className="mt-1 text-[11px] text-[#787878]">
                                     {completion}% complete
                                   </p>
                                 </div>
                               </div>
 
-                              <span className="text-white/80">
+                              <span className="text-[#477A5B]">
                                 {activeDay === dayIndex ? "−" : "+"}
                               </span>
                             </button>
 
                             {activeDay === dayIndex && (
-                              <div className="border-t border-white/25 px-5 py-4">
+                              <div className="border-t border-[#E7E7E3] px-5 py-4">
                                 <div className="space-y-3">
                                   {day.task?.map((task, taskIndex) => {
                                     const key = `${dayIndex}-${taskIndex}`;
@@ -553,18 +548,20 @@ const Interview = () => {
                                           }
                                           className={`mt-1 flex h-4 w-4 shrink-0 items-center justify-center rounded border ${
                                             done
-                                              ? "border-white bg-white text-[#06110C]"
-                                              : "border-white/60"
+                                              ? "border-[#477A5B] bg-[#477A5B] text-white"
+                                              : "border-[#DCDCD6] bg-white"
                                           }`}
                                         >
-                                          {done && <Check size={12} strokeWidth={3} />}
+                                          {done && (
+                                            <Check size={12} strokeWidth={3} />
+                                          )}
                                         </button>
 
                                         <p
                                           className={`text-sm leading-6 ${
                                             done
-                                              ? "text-white/50 line-through"
-                                              : "text-white/90"
+                                              ? "text-[#A1A1AA] line-through"
+                                              : "text-[#444444]"
                                           }`}
                                         >
                                           {task}
@@ -586,29 +583,29 @@ const Interview = () => {
                   <div className="flex min-h-[700px] items-center">
                     <div className="mx-auto w-full max-w-3xl">
                       <div className="mb-8 flex items-center justify-between">
-                        <span className="rounded-full border border-white/40 bg-white/15 px-3.5 py-1 text-xs font-medium text-white backdrop-blur-sm">
+                        <span className="rounded-full border border-[#E0E9E1] bg-[#EAF2EC] px-3.5 py-1 text-xs font-medium text-[#477A5B]">
                           {activeSection === "technical"
                             ? "Technical"
                             : "Behavioral"}
                         </span>
 
-                        <span className="text-xs text-white/70">
+                        <span className="text-xs text-[#787878]">
                           {activeQuestion + 1} / {questions.length}
                         </span>
                       </div>
 
-                      <h1 className="text-2xl font-semibold leading-relaxed text-white drop-shadow-sm sm:text-3xl">
+                      <h1 className="text-2xl font-semibold leading-relaxed text-[#202020] sm:text-3xl">
                         {currentQuestion.question}
                       </h1>
 
-                      {/* Practiced */}
+                      {/* PRACTICED */}
 
                       <button
                         onClick={() => toggleReviewed(activeQuestion)}
                         className={`mt-6 flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-medium transition ${
                           reviewed[activeSection]?.has(activeQuestion)
-                            ? "border-white bg-white/25 text-white"
-                            : "border-white/50 bg-white/10 text-white/85 hover:bg-white/20"
+                            ? "border-[#477A5B] bg-[#EAF2EC] text-[#386448]"
+                            : "border-[#E7E7E3] bg-white text-[#626B63] hover:bg-[#F5F8F5]"
                         }`}
                       >
                         {reviewed[activeSection]?.has(activeQuestion) ? (
@@ -620,45 +617,45 @@ const Interview = () => {
                         )}
                       </button>
 
-                      {/* Intention */}
+                      {/* INTENTION */}
 
                       <div className="mt-8">
-                        <p className="mb-3 text-xs font-medium text-white/70">
+                        <p className="mb-3 text-xs font-medium text-[#787878]">
                           What interviewer is checking
                         </p>
 
-                        <p className="text-sm leading-7 text-white/90">
+                        <p className="text-sm leading-7 text-[#444444]">
                           {currentQuestion.intention}
                         </p>
                       </div>
 
-                      {/* Answer approach */}
+                      {/* ANSWER APPROACH */}
 
-                      <div className="mt-6 rounded-2xl border border-white/40 bg-white/10 p-5 backdrop-blur-sm">
+                      <div className="mt-6 rounded-2xl border border-[#E7E7E3] bg-white p-5">
                         <button
                           onClick={() => setShowApproach((prev) => !prev)}
                           className="flex w-full justify-between text-left"
                         >
-                          <span className="text-xs font-medium text-white/80">
+                          <span className="text-xs font-semibold text-[#626B63]">
                             Answer Approach
                           </span>
 
-                          <span className="text-xs font-bold text-white">
+                          <span className="text-xs font-bold text-[#477A5B]">
                             {showApproach ? "Hide" : "Reveal"}
                           </span>
                         </button>
 
                         {showApproach && (
-                          <p className="mt-4 text-sm leading-7 text-white/95">
+                          <p className="mt-4 text-sm leading-7 text-[#303030]">
                             {currentQuestion.answerApproach}
                           </p>
                         )}
                       </div>
 
-                      {/* Notes */}
+                      {/* NOTES */}
 
                       <div className="mt-6">
-                        <p className="mb-2 text-xs font-medium text-white/70">
+                        <p className="mb-2 text-xs font-medium text-[#787878]">
                           Your Draft Answer
                         </p>
 
@@ -671,17 +668,17 @@ const Interview = () => {
                             }))
                           }
                           placeholder="Write your answer here..."
-                          className="h-32 w-full resize-none rounded-2xl border border-white/50 bg-white/10 p-4 text-sm text-white outline-none backdrop-blur-sm placeholder:text-white/70 focus:border-white focus:bg-white/20"
+                          className="h-32 w-full resize-none rounded-2xl border border-[#E7E7E3] bg-[#FAFAF9] p-4 text-sm text-[#202020] outline-none placeholder:text-[#929292] focus:border-[#477A5B] focus:bg-white"
                         />
                       </div>
 
-                      {/* Buttons */}
+                      {/* BUTTONS */}
 
                       <div className="mt-8 flex justify-between">
                         <button
                           disabled={activeQuestion === 0}
                           onClick={() => setActiveQuestion((prev) => prev - 1)}
-                          className="flex items-center gap-2 rounded-xl border border-white/50 bg-white/10 px-4 py-2.5 text-sm font-medium text-white backdrop-blur-sm transition hover:bg-white/20 disabled:opacity-30"
+                          className="flex items-center gap-2 rounded-xl border border-[#E7E7E3] bg-white px-4 py-2.5 text-sm font-medium text-[#444444] transition hover:bg-[#F5F8F5] disabled:opacity-30"
                         >
                           <ArrowLeft size={16} /> Previous
                         </button>
@@ -689,8 +686,7 @@ const Interview = () => {
                         <button
                           disabled={activeQuestion === questions.length - 1}
                           onClick={() => setActiveQuestion((prev) => prev + 1)}
-                          className="flex items-center gap-2 rounded-xl border border-white/30 px-5 py-2.5 text-sm font-semibold text-white shadow-[0_6px_18px_rgba(0,0,0,0.25)] transition hover:brightness-110 active:scale-[0.99] disabled:opacity-30"
-                          style={{ background: "#06110C" }}
+                          className="flex items-center gap-2 rounded-xl border border-[#477A5B] bg-[#477A5B] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#386448] active:scale-[0.99] disabled:opacity-30"
                         >
                           Next <ArrowRight size={16} />
                         </button>
@@ -698,53 +694,55 @@ const Interview = () => {
                     </div>
                   </div>
                 ) : (
-                  <div className="flex min-h-[700px] items-center justify-center text-white/80">
+                  <div className="flex min-h-[700px] items-center justify-center text-[#626B63]">
                     No questions available.
                   </div>
                 )}
               </div>
             </main>
 
-            {/* ================================= */}
             {/* RIGHT SIDEBAR */}
-            {/* ================================= */}
 
-            <aside className="border-t border-white/25 p-5 lg:border-l lg:border-t-0">
+            <aside className="border-t border-[#E7E7E3] p-5 lg:border-l lg:border-t-0">
               <div className="sticky top-6">
-                <p className="text-xs text-white/70">Interview Analysis</p>
+                <p className="text-xs text-[#787878]">
+                  Interview Analysis
+                </p>
 
-                <h2 className="mt-2 text-xl font-bold text-white">
+                <h2 className="mt-2 text-xl font-bold text-[#202020]">
                   Skill Gaps
                 </h2>
 
-                <p className="mt-2 text-xs leading-5 text-white/80">
+                <p className="mt-2 text-xs leading-5 text-[#626B63]">
                   Areas that need improvement before your interview.
                 </p>
 
-                {/* Skill gaps */}
+                {/* SKILL GAPS */}
 
                 <div className="mt-5 space-y-2">
                   {skillGaps.map((item, index) => (
                     <div
                       key={index}
-                      className={`rounded-2xl border bg-white/10 p-3 backdrop-blur-sm ${
+                      className={`rounded-xl border bg-white p-3 ${
                         item.severity === "high"
-                          ? "border-red-400/70"
+                          ? "border-red-200"
                           : item.severity === "medium"
-                            ? "border-amber-300/60"
-                            : "border-white/40"
+                            ? "border-amber-200"
+                            : "border-[#E7E7E3]"
                       }`}
                     >
                       <div className="flex items-center justify-between">
-                        <span className="text-sm text-white">{item.skill}</span>
+                        <span className="text-sm font-medium text-[#202020]">
+                          {item.skill}
+                        </span>
 
                         <span
                           className={`text-[10px] font-semibold uppercase ${
                             item.severity === "high"
-                              ? "text-red-400"
+                              ? "text-red-600"
                               : item.severity === "medium"
-                                ? "text-amber-300"
-                                : "text-white/70"
+                                ? "text-amber-600"
+                                : "text-[#787878]"
                           }`}
                         >
                           {item.severity}
@@ -754,22 +752,24 @@ const Interview = () => {
                   ))}
                 </div>
 
-                {/* Match Score */}
+                {/* MATCH SCORE */}
 
-                <div className="mt-8 border-t border-white/25 pt-6">
-                  <p className="text-xs text-white/70">Resume Match</p>
+                <div className="mt-8 border-t border-[#E7E7E3] pt-6">
+                  <p className="text-xs text-[#787878]">Resume Match</p>
 
                   <div className="mt-3 flex items-end gap-2">
-                    <span className="text-5xl font-bold text-white drop-shadow-sm">
+                    <span className="text-5xl font-bold text-[#202020]">
                       {data?.matchScore ?? 0}
                     </span>
 
-                    <span className="mb-2 text-sm text-white/70">/ 100</span>
+                    <span className="mb-2 text-sm text-[#787878]">
+                      / 100
+                    </span>
                   </div>
 
-                  <div className="mt-4 h-2 overflow-hidden rounded-full bg-white/20">
+                  <div className="mt-4 h-2 overflow-hidden rounded-full bg-[#EAF2EC]">
                     <div
-                      className="h-full rounded-full bg-white"
+                      className="h-full rounded-full bg-[#477A5B]"
                       style={{
                         width: `${data?.matchScore ?? 0}%`,
                       }}
@@ -777,10 +777,10 @@ const Interview = () => {
                   </div>
                 </div>
 
-                {/* Priority */}
+                {/* PRIORITY */}
 
-                <div className="mt-8 border-t border-white/25 pt-6">
-                  <p className="text-xs text-white/70">Highest Priority</p>
+                <div className="mt-8 border-t border-[#E7E7E3] pt-6">
+                  <p className="text-xs text-[#787878]">Highest Priority</p>
 
                   <div className="mt-4 space-y-3">
                     {skillGaps
@@ -790,11 +790,11 @@ const Interview = () => {
                           key={index}
                           className="flex items-center justify-between"
                         >
-                          <span className="text-sm text-white">
+                          <span className="text-sm text-[#202020]">
                             {item.skill}
                           </span>
 
-                          <span className="text-xs font-semibold text-red-400">
+                          <span className="text-xs font-semibold text-red-600">
                             HIGH
                           </span>
                         </div>
@@ -811,3 +811,4 @@ const Interview = () => {
 };
 
 export default Interview;
+ 

@@ -1,100 +1,60 @@
-import { GoogleGenAI } from "@google/genai";
+ import { GoogleGenAI } from "@google/genai";
 import config from "../config/config.js";
 import * as z from "zod";
 import puppeteer from "puppeteer";
 
+// ========================================
+// GEMINI INITIALIZATION
+// ========================================
 
 const ai = new GoogleGenAI({
   apiKey: config.GEMINI_API_KEY,
 });
 
+// ========================================
+// INTERVIEW REPORT SCHEMA
+// ========================================
+
 const interviewReportQuestion = z.object({
-  matchScore: z
-    .number()
-    .int()
-    .min(0)
-    .max(100)
-    .describe(
-      "An integer score from 0 to 100 representing how well the candidate's current profile matches the target job role requirements",
-    ),
-  title: z
-    .string()
-    .describe(
-      "the title fo the job for which the interview report is generated",
-    ),
+  matchScore: z.number().int().min(0).max(100),
+
+  title: z.string(),
 
   technicalQuestion: z.array(
     z.object({
-      question: z
-        .string()
-        .describe("The technical question that can be asked in the interview"),
-
-      intention: z
-        .string()
-        .describe(
-          "The interviewer's intention behind asking the technical question",
-        ),
-
-      answerApproach: z
-        .string()
-        .describe(
-          "How the candidate should answer the question, including the approach, important concepts, and key points to cover",
-        ),
+      question: z.string(),
+      intention: z.string(),
+      answerApproach: z.string(),
     }),
   ),
 
   behavioralQuestion: z.array(
     z.object({
-      question: z
-        .string()
-        .describe("The behavioral question that can be asked in the interview"),
-
-      intention: z
-        .string()
-        .describe(
-          "What the interviewer is trying to evaluate through the behavioral question",
-        ),
-
-      answerApproach: z
-        .string()
-        .describe(
-          "How the candidate should structure the answer and what important points to cover",
-        ),
+      question: z.string(),
+      intention: z.string(),
+      answerApproach: z.string(),
     }),
   ),
 
   skillGap: z.array(
     z.object({
-      skill: z
-        .string()
-        .describe(
-          "The skill that is missing, weak, outdated, or insufficiently demonstrated by the candidate",
-        ),
-
-      severity: z
-        .enum(["low", "medium", "high"])
-        .describe("The severity of the skill gap: low, medium, or high"),
+      skill: z.string(),
+      severity: z.enum(["low", "medium", "high"]),
     }),
   ),
 
   preparationPlan: z.array(
     z.object({
-      day: z.number().int().describe("The preparation day number"),
-
-      focus: z
-        .string()
-        .describe(
-          "The main topic or objective the candidate should focus on that day",
-        ),
-
-      task: z
-        .array(z.string())
-        .describe(
-          "Specific, actionable, and measurable tasks to complete that day",
-        ),
+      day: z.number().int(),
+      focus: z.string(),
+      task: z.array(z.string()),
     }),
   ),
 });
+
+// ========================================
+// GENERATE INTERVIEW REPORT
+// ========================================
 
 const generateInterviewReport = async ({
   resume,
@@ -108,10 +68,10 @@ You are an expert technical interviewer, hiring manager, and career coach.
 Analyze the candidate's resume, self-description, and target job description.
 
 CANDIDATE RESUME:
-${resume}
+${resume || "Not provided"}
 
 CANDIDATE SELF DESCRIPTION:
-${selfDescription}
+${selfDescription || "Not provided"}
 
 TARGET JOB DESCRIPTION:
 ${jobDescription}
@@ -119,13 +79,10 @@ ${jobDescription}
 Generate a realistic and honest interview preparation report.
 
 MATCH SCORE:
-Calculate matchScore from 0 to 100 based ONLY on the candidate's
-current skills, experience, projects, and the job requirements.
-
-Do not consider future learning when calculating matchScore.
+Calculate matchScore from 0 to 100 based ONLY on current skills and experience.
 
 TECHNICAL QUESTIONS:
-Generate exactly 8 technical interview questions.
+Generate exactly 8 technical questions.
 
 Each question must contain:
 - question
@@ -133,7 +90,7 @@ Each question must contain:
 - answerApproach
 
 BEHAVIORAL QUESTIONS:
-Generate exactly 5 behavioral interview questions.
+Generate exactly 5 behavioral questions.
 
 Each question must contain:
 - question
@@ -147,10 +104,10 @@ Each skill gap must contain:
 - skill
 - severity
 
-severity must be exactly one of:
-"low"
-"medium"
-"high"
+Severity must be one of:
+- low
+- medium
+- high
 
 PREPARATION PLAN:
 Generate exactly 7 days.
@@ -160,49 +117,33 @@ Each day must contain:
 - focus
 - task
 
-task must be an array of strings.
+Task must be an array of strings.
 
 IMPORTANT:
 
-Return ONLY the JSON object.
+Do not invent candidate experience or qualifications.
 
-The root object MUST contain exactly these fields:
+Return ONLY valid JSON with these fields:
 
 matchScore
+title
 technicalQuestion
 behavioralQuestion
 skillGap
 preparationPlan
-
-Never omit any field.
-
-Never rename any field.
-
-Never wrap the response inside another object.
-
-For example, DO NOT return:
-
-{
-  "report": {
-    ...
-  }
-}
-
-Return the report object directly.
-
-If a category has no meaningful items, return [].
-
-Do not invent candidate experience, skills, projects, or qualifications.
 `;
 
     const interaction = await ai.models.generateContent({
       model: "gemini-3.5-flash-lite",
-      // gemini-3.6-flash
+
       contents: prompt,
 
       config: {
         responseMimeType: "application/json",
-        responseJsonSchema: z.toJSONSchema(interviewReportQuestion),
+
+        responseJsonSchema: z.toJSONSchema(
+          interviewReportQuestion,
+        ),
       },
     });
 
@@ -214,39 +155,74 @@ Do not invent candidate experience, skills, projects, or qualifications.
 
     const parsedReport = JSON.parse(rawText);
 
-    console.dir(parsedReport, {
-      depth: null,
-    });
+    const validatedReport =
+      interviewReportQuestion.parse(parsedReport);
 
-    const interviewReport = interviewReportQuestion.parse(parsedReport);
+    return validatedReport;
 
-    return interviewReport;
   } catch (error) {
-    console.error("Interview report generation error:", error);
+    console.error(
+      "Interview report generation error:",
+      error,
+    );
 
     throw error;
   }
 };
 
- 
-
-// }
+// ========================================
+// HTML TO PDF GENERATOR
+// ========================================
 
 const generatePdfFromHtml = async (html) => {
-  const browser = await puppeteer.launch({
-    headless: true,
-  });
+  if (typeof html !== "string" || !html.trim()) {
+    throw new Error("Resume HTML is empty or invalid");
+  }
+
+  let browser;
 
   try {
-    const page = await browser.newPage();
+    console.log("Launching Puppeteer browser...");
 
-    await page.setContent(html, {
-      waitUntil: "networkidle0",
+    browser = await puppeteer.launch({
+      headless: true,
+
+      args: [
+        "--no-sandbox",
+        "--disable-setuid-sandbox",
+        "--disable-dev-shm-usage",
+        "--disable-gpu",
+      ],
     });
 
-    const pdfBuffer = await page.pdf({
+    console.log("Puppeteer browser launched successfully");
+
+    const page = await browser.newPage();
+
+    await page.setViewport({
+      width: 1200,
+      height: 1600,
+      deviceScaleFactor: 1,
+    });
+
+    await page.setContent(html, {
+      waitUntil: "load",
+      timeout: 60000,
+    });
+
+    console.log("Resume HTML loaded successfully");
+
+    // Generate PDF
+
+    const pdfBytes = await page.pdf({
       format: "A4",
+
       printBackground: true,
+
+      preferCSSPageSize: true,
+
+      displayHeaderFooter: false,
+
       margin: {
         top: "20px",
         right: "20px",
@@ -255,137 +231,115 @@ const generatePdfFromHtml = async (html) => {
       },
     });
 
+    const pdfBuffer = Buffer.from(pdfBytes);
+
+    // Validate PDF
+
+    if (
+      !pdfBuffer.length ||
+      pdfBuffer.subarray(0, 5).toString() !== "%PDF-"
+    ) {
+      throw new Error("Invalid PDF buffer generated");
+    }
+
+    console.log(
+      `PDF generated successfully. Size: ${pdfBuffer.length} bytes`,
+    );
+
     return pdfBuffer;
+
+  } catch (error) {
+    console.error(
+      "PUPPETEER PDF GENERATION ERROR:",
+      error,
+    );
+
+    throw error;
+
   } finally {
-    await browser.close();
+    if (browser) {
+      try {
+        await browser.close();
+
+        console.log("Puppeteer browser closed successfully");
+
+      } catch (closeError) {
+        console.error(
+          "Browser closing error:",
+          closeError,
+        );
+      }
+    }
   }
 };
 
-
- 
+// ========================================
+// GENERATE RESUME PDF
+// ========================================
 
 export const generateResumePdf = async ({
   resume,
   selfDescription,
   jobDescription,
 }) => {
-  const resumePdfSchema = z.object({
-    html: z
-      .string()
-      .describe(
-        "The complete HTML content of the resume which can be converted to PDF using Puppeteer"
-      ),
-  });
+  try {
+    console.log("Starting AI resume generation...");
 
-const prompt = `
+    // ========================================
+    // VALIDATION SCHEMA
+    // ========================================
+
+    const resumePdfSchema = z.object({
+      html: z.string().min(1),
+    });
+
+    // ========================================
+    // RESUME GENERATION PROMPT
+    // ========================================
+
+    const prompt = `
 You are an expert professional resume writer and senior recruiter.
 
-Your task is to create a realistic, human-written, ATS-friendly resume in HTML based ONLY on the candidate information provided below.
+Create a realistic, human-written, ATS-friendly resume in HTML.
 
 ========================
 CANDIDATE INFORMATION
 ========================
 
 CANDIDATE RESUME:
-${resume}
+
+${resume || "Not provided"}
 
 CANDIDATE SELF DESCRIPTION:
-${selfDescription}
+
+${selfDescription || "Not provided"}
 
 TARGET JOB DESCRIPTION:
+
 ${jobDescription}
 
 ========================
-CORE OBJECTIVE
+CORE RULES
 ========================
 
-Create a resume that looks like it was carefully created by an experienced human professional.
-
-The resume must NOT look AI-generated, overly designed, flashy, or like a modern website.
-
-It should look like a real professional resume that a candidate would submit to a company.
-
-Prioritize:
-1. ATS compatibility
-2. Readability
-3. Clean typography
-4. Professional hierarchy
-5. Realistic human-written language
-6. Relevant content
-7. Accurate information
-
-========================
-CONTENT RULES
-========================
-
-- NEVER invent information.
-- NEVER create fake companies, projects, certifications, degrees, achievements, dates, technologies, job titles, or work experience.
-- Use ONLY information available in the candidate data.
-- Do not exaggerate the candidate's experience.
-- Do not add technologies that are not mentioned or clearly supported by the candidate's information.
-- Do not add fake metrics such as "increased performance by 40%" unless the candidate actually provided that information.
-- Do not add generic AI-generated claims such as "passionate developer", "results-driven professional", "highly motivated individual", etc. unless they naturally fit the candidate's provided information.
-- Keep the candidate's actual identity and information unchanged.
-
-========================
-HUMAN-WRITTEN STYLE
-========================
-
-The resume must sound natural and human-written.
-
-Avoid repetitive AI-style phrases such as:
-- "passionate about"
-- "results-driven"
-- "dynamic professional"
-- "proven track record"
-- "leveraged cutting-edge technologies"
-- "spearheaded"
-- "highly motivated"
-- "detail-oriented"
-- "innovative solutions"
-- "demonstrated expertise"
-
-Do not use unnecessarily sophisticated vocabulary.
-
-Use concise, direct, professional language.
-
-Write bullet points like a real developer or professional would write them.
-
-Prefer:
-"Built a REST API using Node.js and Express."
-
-Instead of:
-"Leveraged cutting-edge backend technologies to architect and spearhead innovative scalable solutions."
+1. Never invent candidate information.
+2. Never create fake companies, projects or qualifications.
+3. Use only information provided.
+4. Create a professional ATS-friendly resume.
+5. Use a simple single-column layout.
+6. Use black text on a white background.
+7. Do not use icons, emojis, images or graphics.
+8. Use Arial or Times New Roman.
+9. Use standard resume headings.
+10. Customize the resume according to the job description.
+11. Keep the resume between 1-2 pages when appropriate.
+12. Use concise professional language.
 
 ========================
 ATS REQUIREMENTS
 ========================
 
-The resume must be highly ATS-friendly.
-
-Use a simple single-column layout.
-
-DO NOT use:
-- tables for layout
-- CSS grid
-- CSS flexbox for major layout
-- multiple columns
-- sidebars
-- icons
-- emojis
-- profile pictures
-- charts
-- skill bars
-- progress bars
-- graphical elements
-- decorative shapes
-- excessive borders
-- text inside images
-- SVG graphics
-- complex visual components
-- headers/footers containing important information
-
-Use standard resume section headings such as:
+Use standard sections when relevant:
 
 SUMMARY
 SKILLS
@@ -394,225 +348,57 @@ PROJECTS
 EDUCATION
 CERTIFICATIONS
 
-Only include sections that are relevant to the candidate.
+Do not force sections that have no meaningful information.
 
-Use standard text that ATS systems can easily parse.
+Avoid:
+- Tables for layout
+- Multiple columns
+- Sidebars
+- Icons
+- Emojis
+- Images
+- Charts
+- Skill bars
+- Decorative elements
+- Complex CSS
+
+========================
+CONTENT ACCURACY
+========================
+
+Never:
+- Invent experience.
+- Invent achievements.
+- Invent certifications.
+- Invent education.
+- Invent contact information.
+- Add fake performance metrics.
+- Add unsupported technologies.
+
+Use only information supported by the candidate data.
 
 ========================
 VISUAL DESIGN
 ========================
 
-The resume must look like a traditional premium professional resume.
+The resume should resemble a professionally created Microsoft Word resume.
 
-It should resemble a resume created manually in Microsoft Word or Google Docs.
+Use:
 
-DO NOT make it look like:
-- a website
-- a portfolio
-- a dashboard
-- a landing page
-- an AI template
-- a graphic design resume
+Background: #FFFFFF
+Text: #000000
+Font: Arial, Helvetica, sans-serif
 
-COLOR RULE:
-
-Use PURE BLACK for all text.
-
-Primary text:
-#000000
-
-Headings:
-#000000
-
-Borders:
-#000000
-
-Do NOT use:
-- blue
-- purple
-- green
-- red
-- orange
-- gradients
-- colored headings
-- colored icons
-- background colors
-
-The page background must be white:
-#FFFFFF
-
-Use black text on white background.
-
-========================
-TYPOGRAPHY
-========================
-
-Use a professional ATS-safe font such as:
-
-Arial, Helvetica, sans-serif
-
-or
-
-Times New Roman, Times, serif
-
-Use a clean hierarchy:
+Use a clean professional hierarchy.
 
 Candidate name:
-20-24px, bold
+20-24px bold.
 
 Section headings:
-11-13px, bold, uppercase
+11-13px bold uppercase.
 
 Body:
-9.5-11px
-
-Do not use excessively large text.
-
-Avoid decorative fonts.
-
-========================
-LAYOUT
-========================
-
-Use an A4-friendly single-column layout.
-
-Recommended structure:
-
-Candidate Name
-Professional Title
-
-Phone | Email | Location | LinkedIn | GitHub | Portfolio
-
-SUMMARY
-
-Short professional summary.
-
-SKILLS
-
-Technical skills grouped naturally.
-
-EXPERIENCE
-
-Company
-Job Title | Location | Dates
-
-• Achievement/responsibility
-• Achievement/responsibility
-
-PROJECTS
-
-Project Name | Technologies
-
-• Description
-• Technical implementation
-• Relevant result or functionality
-
-EDUCATION
-
-Degree
-Institution | Location | Date
-
-CERTIFICATIONS
-
-Only if provided.
-
-Do not force sections that have no meaningful information.
-
-========================
-CONTACT INFORMATION
-========================
-
-Keep contact information simple and text-based.
-
-Do not use icons.
-
-Example:
-
-John Doe
-Full Stack Developer
-Patna, Bihar | +91 XXXXX XXXXX | john@email.com
-LinkedIn: linkedin.com/in/johndoe | GitHub: github.com/johndoe
-
-Do not invent missing contact information.
-
-========================
-JOB CUSTOMIZATION
-========================
-
-Analyze the TARGET JOB DESCRIPTION.
-
-Prioritize skills, technologies, responsibilities, and keywords that genuinely match the candidate's existing experience.
-
-Naturally include relevant keywords from the job description when supported by the candidate's actual experience.
-
-DO NOT keyword-stuff.
-
-DO NOT add a technology merely because it appears in the job description.
-
-The resume should be tailored to the target job while remaining truthful.
-
-========================
-DEVELOPER RESUME RULES
-========================
-
-If the candidate is a software/web developer:
-
-Prioritize relevant technical information such as:
-
-- Programming languages
-- Frameworks
-- Libraries
-- Databases
-- APIs
-- Tools
-- Cloud technologies
-- Development methodologies
-- Relevant projects
-- Git/GitHub
-- Deployment
-- Testing
-
-Group skills clearly.
-
-Example:
-
-Languages: JavaScript, Python
-Frontend: React, HTML, CSS, Tailwind CSS
-Backend: Node.js, Express.js
-Database: MongoDB, MySQL
-Tools: Git, GitHub, Postman
-
-Only include technologies actually supported by the candidate information.
-
-========================
-BULLET POINT RULES
-========================
-
-Use concise bullet points.
-
-Each bullet should ideally:
-- start with a strong action verb
-- explain what was built/done
-- mention relevant technology when useful
-- describe the result when the information exists
-
-Avoid long paragraphs.
-
-Avoid repeating the same action verb excessively.
-
-Do not create fake numerical achievements.
-
-========================
-LENGTH
-========================
-
-Target 1-2 pages depending on the amount of candidate information.
-
-Do not unnecessarily stretch a short resume.
-
-Do not remove important information simply to make it shorter.
-
-Do not add filler content.
+9.5-11px.
 
 ========================
 HTML REQUIREMENTS
@@ -620,7 +406,7 @@ HTML REQUIREMENTS
 
 Return a complete HTML document.
 
-Use:
+Include:
 
 <!DOCTYPE html>
 <html>
@@ -629,31 +415,6 @@ Use:
 <title>Resume</title>
 
 <style>
-...
-</style>
-
-</head>
-
-<body>
-...
-</body>
-</html>
-
-All CSS must be inside the <style> tag.
-
-Do not use external CSS.
-
-Do not use JavaScript.
-
-Do not use external images.
-
-Do not use external fonts.
-
-Make the HTML suitable for conversion to PDF using Puppeteer.
-
-Use print-friendly CSS.
-
-Include:
 
 @page {
   size: A4;
@@ -663,85 +424,113 @@ Include:
 body {
   background: #FFFFFF;
   color: #000000;
+  font-family: Arial, Helvetica, sans-serif;
 }
 
-Ensure the resume fits naturally on A4 pages.
+</style>
 
-Avoid elements that can cause unexpected PDF rendering.
+</head>
 
-========================
-QUALITY CONTROL
-========================
+<body>
 
-Before returning the result, internally verify:
+Resume content here.
 
-1. Is every piece of candidate information truthful?
-2. Did you invent anything?
-3. Is the resume ATS-friendly?
-4. Is the layout single-column?
-5. Is all text pure black?
-6. Is the background pure white?
-7. Are there any colors or gradients?
-8. Are there any icons or emojis?
-9. Does it look like a traditional human-created resume?
-10. Does it avoid obvious AI-generated language?
-11. Is the job description reflected naturally?
-12. Is the HTML valid?
-13. Is the resume suitable for Puppeteer PDF generation?
-14. Are important keywords represented when supported by the candidate?
-15. Is there unnecessary filler?
+</body>
+</html>
 
-Fix any issue before returning the response.
+All CSS must be inside the style tag.
+
+Do not use:
+- External CSS
+- External fonts
+- External images
+- JavaScript
+- External resources
+
+Make the HTML suitable for Puppeteer PDF generation.
 
 ========================
-FINAL RESPONSE FORMAT
+FINAL RESPONSE
 ========================
 
 Return ONLY valid JSON.
 
-The JSON object MUST contain exactly one property:
+The JSON must contain exactly one property:
 
 {
   "html": "COMPLETE HTML DOCUMENT HERE"
 }
 
-Do NOT return Markdown.
+Do not return Markdown.
 
-Do NOT use a code block.
+Do not add explanations.
 
-Do NOT add explanations before or after the JSON.
-
-Do NOT add any additional JSON properties.
+Do not add additional JSON properties.
 `;
 
-  const response = await ai.models.generateContent({
-    model: "gemini-3.5-flash-lite",
-    contents: prompt,
-    config: {
-      responseMimeType: "application/json",
-      responseJsonSchema: z.toJSONSchema(resumePdfSchema),
-    },
-  });
+    // ========================================
+    // GEMINI API REQUEST
+    // ========================================
 
-  const rawText = response.text;
+    console.log("Sending resume request to Gemini...");
 
-  if (!rawText) {
-    throw new Error("Empty response received from Gemini API");
+    const response = await ai.models.generateContent({
+      model: "gemini-3.5-flash-lite",
+
+      contents: prompt,
+
+      config: {
+        responseMimeType: "application/json",
+
+        responseJsonSchema: z.toJSONSchema(
+          resumePdfSchema,
+        ),
+      },
+    });
+
+    const rawText = response.text;
+
+    if (!rawText) {
+      throw new Error(
+        "Empty response received from Gemini API",
+      );
+    }
+
+    // ========================================
+    // PARSE GEMINI RESPONSE
+    // ========================================
+
+    const parsedResponse = JSON.parse(rawText);
+
+    const validatedResponse =
+      resumePdfSchema.parse(parsedResponse);
+
+    console.log("Resume HTML generated successfully");
+
+    // ========================================
+    // HTML TO PDF
+    // ========================================
+
+    const pdfBuffer = await generatePdfFromHtml(
+      validatedResponse.html,
+    );
+
+    console.log("Resume PDF generated successfully");
+
+    return pdfBuffer;
+
+  } catch (error) {
+    console.error(
+      "RESUME GENERATION ERROR:",
+      error,
+    );
+
+    throw error;
   }
-
-  // Gemini ka JSON string → JavaScript object
-  const parsedResponse = JSON.parse(rawText);
-
-  // Zod se validate
-  const validatedResponse = resumePdfSchema.parse(parsedResponse);
-
-  // HTML → PDF
-  const pdfBuffer = await generatePdfFromHtml(validatedResponse.html);
-
-  return pdfBuffer;
 };
 
-
-
+// ========================================
+// EXPORT
+// ========================================
 
 export default generateInterviewReport;

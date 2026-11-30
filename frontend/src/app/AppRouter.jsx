@@ -1,21 +1,27 @@
- import { createBrowserRouter } from "react-router";
-import { lazy, Suspense } from "react";
+import { createBrowserRouter } from "react-router";
+import { lazy } from "react";
 
-// Loading ko lazy mat karo, kyunki ye Suspense fallback hai.
+// Loading component
 import Loading from "../components/Loading";
 
 const TermAndCondition = lazy(() => import("../components/TermAndCondition"));
+
 const PublicLayout = lazy(() => import("../components/PublicLayout"));
+
 const NotFound = lazy(() => import("../components/NotFound"));
 
 const Login = lazy(() => import("../features/auth/pages/Login"));
+
 const Register = lazy(() => import("../features/auth/pages/Register"));
 
 const MainLayout = lazy(() => import("../components/MainLayout"));
+
 const GetMe = lazy(() => import("../features/auth/pages/GetMe"));
+
 const ProtectedRoutes = lazy(() => import("../components/ProtectedRoutes"));
 
 const Home = lazy(() => import("../features/interview/ui/Home"));
+
 const Interview = lazy(() => import("../features/interview/ui/Interview"));
 
 const AppRoutes = createBrowserRouter([
@@ -24,6 +30,7 @@ const AppRoutes = createBrowserRouter([
     element: <NotFound />,
   },
 
+  // PUBLIC ROUTES
   {
     path: "/",
     element: <PublicLayout />,
@@ -43,6 +50,7 @@ const AppRoutes = createBrowserRouter([
     ],
   },
 
+  // PROTECTED ROUTES
   {
     element: <ProtectedRoutes />,
     children: [

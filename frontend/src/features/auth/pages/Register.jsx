@@ -1,3 +1,4 @@
+ 
 import React, { useState } from "react";
 import { useForm } from "react-hook-form";
 import { Link, useNavigate } from "react-router";
@@ -25,72 +26,59 @@ const Register = () => {
     try {
       await registerByUser(data).unwrap();
       navigate("/dashboard/home");
-    } catch (error) {
-     }
+    } catch (error) {}
   };
 
   if (isLoading) return <Loading />;
 
   return (
-    <main className="relative min-h-screen overflow-hidden flex items-center justify-center px-4 py-10">
-      {/* BACKGROUND IMAGE */}
-
-      <div
-        className="fixed inset-0 bg-cover bg-center bg-no-repeat"
-        style={{
-          backgroundImage: "url('/bg.jpg')",
-        }}
-      />
-
-      {/* DARK OVERLAY */}
-
-      <div className="fixed inset-0 bg-black/35 pointer-events-none" />
+    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#F7F7F5] px-4 py-10">
 
       {/* BRAND */}
 
-      <div className="absolute top-6 left-6 sm:left-10 flex items-center gap-2 z-20">
-        <div className="w-9 h-9 rounded-lg bg-white/20 border border-white/40 backdrop-blur-md flex items-center justify-center shadow-md">
-          <span className="text-white text-lg font-bold">J</span>
+      <div className="absolute left-6 top-6 z-20 flex items-center gap-2 sm:left-10">
+
+        <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#E7E7E3] bg-white">
+          <span className="text-lg font-bold text-[#477A5B]">J</span>
         </div>
 
-        <span className="text-white font-bold text-lg tracking-tight drop-shadow">
+        <span className="text-lg font-bold tracking-tight text-[#202020]">
           JobPilot AI
         </span>
+
       </div>
 
       {/* REGISTER CARD */}
 
-      <div className="relative z-10 w-full max-w-[390px] mt-10 sm:mt-0">
-        <div
-          className="relative overflow-hidden rounded-[32px] border border-white/40 p-7 sm:p-8 shadow-[0_20px_60px_rgba(0,0,0,0.25)]"
-          style={{
-            background: "rgba(255,255,255,0.12)",
-            backdropFilter: "blur(2px) saturate(140%)",
-            WebkitBackdropFilter: "blur(22px) saturate(140%)",
-          }}
-        >
-          {/* TOP LIGHT */}
+      <div className="relative z-10 mt-10 w-full max-w-[390px] sm:mt-0">
 
-          <div className="absolute top-0 left-0 right-0 h-40 bg-gradient-to-b from-white/30 to-transparent pointer-events-none" />
+        <div className="relative overflow-hidden rounded-[28px] border border-[#E7E7E3] bg-white p-7 shadow-[0_8px_35px_rgba(0,0,0,0.04)] sm:p-8">
 
           <div className="relative z-10">
+
             {/* HEADING */}
 
-            <div className="text-center mb-7">
-              <h1 className="text-[34px] font-bold tracking-tight text-white drop-shadow-sm">
+            <div className="mb-7 text-center">
+
+              <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl border border-[#E0E9E1] bg-[#EAF2EC]">
+                <User size={21} className="text-[#477A5B]" />
+              </div>
+
+              <h1 className="text-[34px] font-bold tracking-tight text-[#202020]">
                 Create account
               </h1>
 
-              <p className="mt-2 text-[13px] leading-5 text-white/85">
+              <p className="mt-2 text-[13px] leading-5 text-[#787878]">
                 Create your account and start preparing smarter.
               </p>
+
             </div>
 
             {/* ERROR */}
 
             {error && (
-              <div className="mb-4 rounded-xl border border-red-500/60 backdrop-blur-md px-2 py-2">
-                <p className="text-[15px] text-red-400 text-center capitalize">
+              <div className="mb-4 rounded-xl border border-red-200 bg-red-50 px-3 py-2">
+                <p className="text-center text-[14px] capitalize text-red-600">
                   {error}
                 </p>
               </div>
@@ -99,17 +87,20 @@ const Register = () => {
             {/* FORM */}
 
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-3.5">
+
               {/* USERNAME */}
 
               <div>
+
                 <div
-                  className={`h-[48px] flex items-center gap-3 px-4 rounded-2xl bg-white/10 border backdrop-blur-sm transition-all ${
+                  className={`flex h-[48px] items-center gap-3 rounded-xl border bg-[#FAFAF9] px-4 transition-all ${
                     errors.username
-                      ? "border-red-300"
-                      : "border-white/50 focus-within:border-white focus-within:bg-white/20"
+                      ? "border-red-400"
+                      : "border-[#E7E7E3] focus-within:border-[#477A5B] focus-within:bg-white"
                   }`}
                 >
-                  <User size={17} className="text-white/90 shrink-0" />
+
+                  <User size={17} className="shrink-0 text-[#929292]" />
 
                   <input
                     type="text"
@@ -121,28 +112,32 @@ const Register = () => {
                         message: "Username must be at least 3 characters",
                       },
                     })}
-                    className="w-full bg-transparent outline-none text-[14px] text-white placeholder:text-white/75"
+                    className="w-full bg-transparent text-[14px] text-[#202020] outline-none placeholder:text-[#A1A1AA]"
                   />
+
                 </div>
 
                 {errors.username && (
-                  <p className="mt-1.5 ml-1 text-[14px] text-red-400">
+                  <p className="ml-1 mt-1.5 text-[13px] text-red-500">
                     {errors.username.message}
                   </p>
                 )}
+
               </div>
 
               {/* EMAIL */}
 
               <div>
+
                 <div
-                  className={`h-[48px] flex items-center gap-3 px-4 rounded-2xl bg-white/10 border backdrop-blur-sm transition-all ${
+                  className={`flex h-[48px] items-center gap-3 rounded-xl border bg-[#FAFAF9] px-4 transition-all ${
                     errors.email
-                      ? "border-red-300"
-                      : "border-white/50 focus-within:border-white focus-within:bg-white/20"
+                      ? "border-red-400"
+                      : "border-[#E7E7E3] focus-within:border-[#477A5B] focus-within:bg-white"
                   }`}
                 >
-                  <Mail size={17} className="text-white/90 shrink-0" />
+
+                  <Mail size={17} className="shrink-0 text-[#929292]" />
 
                   <input
                     type="email"
@@ -154,28 +149,32 @@ const Register = () => {
                         message: "Enter a valid email address",
                       },
                     })}
-                    className="w-full bg-transparent outline-none text-[14px] text-white placeholder:text-white/75"
+                    className="w-full bg-transparent text-[14px] text-[#202020] outline-none placeholder:text-[#A1A1AA]"
                   />
+
                 </div>
 
                 {errors.email && (
-                  <p className="mt-1.5 ml-1 text-[14px] text-red-400">
+                  <p className="ml-1 mt-1.5 text-[13px] text-red-500">
                     {errors.email.message}
                   </p>
                 )}
+
               </div>
 
               {/* PASSWORD */}
 
               <div>
+
                 <div
-                  className={`h-[48px] flex items-center gap-3 px-4 rounded-2xl bg-white/10 border backdrop-blur-sm transition-all ${
+                  className={`flex h-[48px] items-center gap-3 rounded-xl border bg-[#FAFAF9] px-4 transition-all ${
                     errors.password
-                      ? "border-red-300"
-                      : "border-white/50 focus-within:border-white focus-within:bg-white/20"
+                      ? "border-red-400"
+                      : "border-[#E7E7E3] focus-within:border-[#477A5B] focus-within:bg-white"
                   }`}
                 >
-                  <Lock size={17} className="text-white/90 shrink-0" />
+
+                  <Lock size={17} className="shrink-0 text-[#929292]" />
 
                   <input
                     type={showPassword ? "text" : "password"}
@@ -187,39 +186,43 @@ const Register = () => {
                         message: "Password must be at least 6 characters",
                       },
                     })}
-                    className="w-full bg-transparent outline-none text-[14px] text-white placeholder:text-white/75"
+                    className="w-full bg-transparent text-[14px] text-[#202020] outline-none placeholder:text-[#A1A1AA]"
                   />
 
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="text-white/80 hover:text-white transition"
+                    className="text-[#929292] transition hover:text-[#477A5B]"
                     aria-label={
                       showPassword ? "Hide password" : "Show password"
                     }
                   >
                     {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                   </button>
+
                 </div>
 
                 {errors.password && (
-                  <p className="mt-1.5 ml-1 text-[14px] text-red-400">
+                  <p className="ml-1 mt-1.5 text-[13px] text-red-500">
                     {errors.password.message}
                   </p>
                 )}
+
               </div>
 
               {/* CONFIRM PASSWORD */}
 
               <div>
+
                 <div
-                  className={`h-[48px] flex items-center gap-3 px-4 rounded-2xl bg-white/10 border backdrop-blur-sm transition-all ${
+                  className={`flex h-[48px] items-center gap-3 rounded-xl border bg-[#FAFAF9] px-4 transition-all ${
                     errors.confirmPassword
-                      ? "border-red-300"
-                      : "border-white/50 focus-within:border-white focus-within:bg-white/20"
+                      ? "border-red-400"
+                      : "border-[#E7E7E3] focus-within:border-[#477A5B] focus-within:bg-white"
                   }`}
                 >
-                  <Lock size={17} className="text-white/90 shrink-0" />
+
+                  <Lock size={17} className="shrink-0 text-[#929292]" />
 
                   <input
                     type={showConfirmPassword ? "text" : "password"}
@@ -229,13 +232,15 @@ const Register = () => {
                       validate: (value) =>
                         value === password || "Passwords do not match",
                     })}
-                    className="w-full bg-transparent outline-none text-[14px] text-white placeholder:text-white/75"
+                    className="w-full bg-transparent text-[14px] text-[#202020] outline-none placeholder:text-[#A1A1AA]"
                   />
 
                   <button
                     type="button"
-                    onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                    className="text-white/80 hover:text-white transition"
+                    onClick={() =>
+                      setShowConfirmPassword(!showConfirmPassword)
+                    }
+                    className="text-[#929292] transition hover:text-[#477A5B]"
                     aria-label={
                       showConfirmPassword
                         ? "Hide confirm password"
@@ -248,43 +253,51 @@ const Register = () => {
                       <Eye size={18} />
                     )}
                   </button>
+
                 </div>
 
                 {errors.confirmPassword && (
-                  <p className="mt-1.5 ml-1 text-[14px] text-red-400">
+                  <p className="ml-1 mt-1.5 text-[13px] text-red-500">
                     {errors.confirmPassword.message}
                   </p>
                 )}
+
               </div>
 
               {/* TERMS */}
 
               <div className="pt-1">
-                <label className="flex items-center gap-2.5 cursor-pointer">
+
+                <label className="flex cursor-pointer items-center gap-2.5">
+
                   <input
                     type="checkbox"
-                    className="w-4 h-4 rounded accent-white"
+                    className="h-4 w-4 rounded accent-[#477A5B]"
                     {...register("terms", {
                       required: "You must accept the terms",
                     })}
                   />
 
-                  <span className="text-[13px] text-white">
+                  <span className="text-[13px] text-[#626B63]">
                     I agree to{" "}
+
                     <Link
                       to={"/term-condition"}
-                      className="font-bold text-white hover:text-white/70 transition-colors"
+                      className="font-bold text-[#477A5B] transition-colors hover:text-[#386448]"
                     >
                       Terms & Conditions
                     </Link>
+
                   </span>
+
                 </label>
 
                 {errors.terms && (
-                  <p className="mt-1.5 ml-1 text-[14px] text-red-400">
+                  <p className="ml-1 mt-1.5 text-[13px] text-red-500">
                     {errors.terms.message}
                   </p>
                 )}
+
               </div>
 
               {/* SUBMIT BUTTON */}
@@ -292,33 +305,43 @@ const Register = () => {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full h-[50px] mt-2 rounded-2xl text-white text-[15px] font-semibold border border-white/30 shadow-[0_6px_18px_rgba(0,0,0,0.25)] transition-all duration-300 hover:brightness-110 active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed"
-                style={{
-                  background: "#06110C",
-                }}
+                className="mt-2 h-[50px] w-full rounded-xl border border-[#477A5B] bg-[#477A5B] text-[15px] font-semibold text-white transition-all duration-300 hover:bg-[#386448] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50"
               >
+
                 {isSubmitting ? "Account Creating..." : "Create Account"}
+
               </button>
+
             </form>
 
             {/* LOGIN */}
 
             <div className="mt-6 text-center">
-              <p className="text-[13px] text-white">
+
+              <p className="text-[13px] text-[#787878]">
+
                 Already have an account?{" "}
+
                 <Link
                   to="/"
-                  className="font-bold text-white hover:text-white/70 transition-colors"
+                  className="font-bold text-[#477A5B] transition-colors hover:text-[#386448]"
                 >
                   Sign in
                 </Link>
+
               </p>
+
             </div>
+
           </div>
+
         </div>
+
       </div>
+
     </main>
   );
 };
 
 export default Register;
+ 
